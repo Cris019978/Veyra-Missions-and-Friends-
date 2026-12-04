@@ -51,47 +51,39 @@ class RouletteEngineAndUiTest {
   }
 
   @Test
-  fun `roulette screen switches classic and horizontal views and runs debug batch simulation`() {
+  fun `roulette screen switches classic and horizontal views and spins without debug panel`() {
     val manager = RouletteStateManager(random = Random(99L))
     vmStore.put("roulette_ui_test", manager)
 
     composeTestRule.setContent {
       RadarQuestTheme(themeMode = "dark") {
-        RouletteTestScreen(stateManager = manager)
+        RouletteTestScreen(stateManager = manager, animationTier = "low")
       }
     }
 
     composeTestRule.onNodeWithTag("roulette_classic_wheel").assertIsDisplayed()
+    composeTestRule.onNodeWithTag("roulette_debug_panel").assertDoesNotExist()
 
     // Switch live to Horizontal Tape view
     composeTestRule.onNodeWithTag("roulette_view_horizontal").performClick()
     composeTestRule.waitForIdle()
     composeTestRule.onNodeWithTag("roulette_horizontal_tape").assertIsDisplayed()
 
-    // Scroll to Debug Panel and simulate 10 spins
-    composeTestRule.onNodeWithTag("roulette_lazy_list").performScrollToNode(hasTestTag("roulette_debug_panel"))
-    composeTestRule.onNodeWithTag("roulette_debug_sim_10").performClick()
+    // Perform spin via production spin button
+    composeTestRule.onNodeWithTag("roulette_spin_button").performClick()
     composeTestRule.waitForIdle()
 
-    assertEquals(10, manager.uiState.value.totalSpins)
+    assertEquals(1, manager.uiState.value.totalSpins)
     assertEquals(RouletteDisplayView.HORIZONTAL, manager.uiState.value.activeView)
 
-    // Scroll back up to view switcher & stats chip
+    // Scroll back up to stats chip and verify spin count
     composeTestRule.onNodeWithTag("roulette_lazy_list").performScrollToNode(hasTestTag("roulette_stat_spins"))
-    composeTestRule.onNodeWithTag("roulette_stat_spins").assertTextContains("10")
+    composeTestRule.onNodeWithTag("roulette_stat_spins").assertTextContains("1")
 
     // Switch back to Classic without losing spin count
     composeTestRule.onNodeWithTag("roulette_view_classic").performClick()
     composeTestRule.waitForIdle()
     composeTestRule.onNodeWithTag("roulette_classic_wheel").assertIsDisplayed()
-    assertEquals(10, manager.uiState.value.totalSpins)
-
-    // Reset state via debug panel
-    composeTestRule.onNodeWithTag("roulette_lazy_list").performScrollToNode(hasTestTag("roulette_debug_panel"))
-    composeTestRule.onNodeWithTag("roulette_debug_reset").performClick()
-    composeTestRule.waitForIdle()
-    assertEquals(0, manager.uiState.value.totalSpins)
-    composeTestRule.onNodeWithTag("roulette_lazy_list").performScrollToNode(hasTestTag("roulette_stat_spins"))
-    composeTestRule.onNodeWithTag("roulette_stat_spins").assertTextContains("0")
+    assertEquals(1, manager.uiState.value.totalSpins)
   }
 }

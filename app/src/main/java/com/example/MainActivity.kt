@@ -704,12 +704,6 @@ private fun MainAppShell(
                 bleSnapshot = bleSnapshot,
                 onRequestBlePermissions = requestBlePermissions,
                 onOpenBluetoothSettings = openBluetoothOrLocationSettings,
-                onInjectBleDebugSignal = { zone, expired ->
-                  bleManager.injectDebugSignal(zone = zone, simulateExpired = expired)
-                },
-                onClearBleDebugSignals = {
-                  bleManager.clearDebugSignals()
-                },
                 onMainMapOpenChanged = { opened ->
                   isMainRadarMapOpen = opened
                 },

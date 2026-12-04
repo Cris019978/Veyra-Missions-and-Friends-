@@ -2,7 +2,6 @@ package com.example.maplab
 
 import android.graphics.Paint
 import android.graphics.Typeface
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -10,12 +9,10 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -24,8 +21,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -33,43 +28,28 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.rounded.AddLocationAlt
-import androidx.compose.material.icons.rounded.ArrowDownward
-import androidx.compose.material.icons.rounded.ArrowUpward
-import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Radar
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.Swipe
-import androidx.compose.material.icons.rounded.WarningAmber
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -109,7 +89,7 @@ import kotlin.math.hypot
 
 /**
  * Pantalla autocontenida con arquitectura de 2 capas claramente separadas:
- * 1) Capa de Interfaz Principal (cabecera fija + barra base inferior + panel Debug discreto).
+ * 1) Capa de Interfaz Principal (cabecera fija + barra base inferior).
  * 2) Capa Única de Radar/Mapa (un solo componente con revelado progresivo del terreno 50 -> 75 -> 100).
  */
 @Composable
@@ -129,13 +109,6 @@ fun MapScaleTestScreen(
     onDragCancelled = stateManager::onDragCancelled,
     onCycleScaleFromButton = stateManager::cycleScaleFromButton,
     onRestoreToggleButton = stateManager::restoreToggleButton,
-    onForceScale = { stateManager.forceScale(it, source = "Debug") },
-    onSimulateStep = stateManager::simulatePlayerStep,
-    onSpawnNearMission = stateManager::spawnNearMission,
-    onSpawnHardMission = stateManager::spawnHardDistantMission,
-    onShuffleMissions = stateManager::shuffleMissions,
-    onToggleDebugPanel = stateManager::toggleDebugPanel,
-    onReset = stateManager::resetAll,
     onClose = onClose,
     modifier = modifier,
     animationTier = animationTier,
@@ -151,13 +124,6 @@ fun MapScaleTestScreenContent(
   onDragCancelled: () -> Unit,
   onCycleScaleFromButton: () -> Unit,
   onRestoreToggleButton: () -> Unit,
-  onForceScale: (MapViewScale) -> Unit,
-  onSimulateStep: (Float, Float) -> Unit,
-  onSpawnNearMission: () -> Unit,
-  onSpawnHardMission: () -> Unit,
-  onShuffleMissions: () -> Unit,
-  onToggleDebugPanel: () -> Unit,
-  onReset: () -> Unit,
   onClose: (() -> Unit)? = null,
   modifier: Modifier = Modifier,
   animationTier: String = "high",
@@ -232,7 +198,6 @@ fun MapScaleTestScreenContent(
         MainAppHeaderLayer(
           uiState = uiState,
           missionsInRadiusCount = missionsInRadiusCount,
-          onToggleDebugPanel = onToggleDebugPanel,
           onClose = onClose,
         )
 
@@ -290,50 +255,12 @@ fun MapScaleTestScreenContent(
         }
 
         // =====================================================================
-        // PANEL DEBUG DISCRETO (Desplegable sin estorbar la exploración)
-        // =====================================================================
-        if (isLowTier) {
-          if (uiState.debugPanelExpanded) {
-            DiscreetDebugDrawer(
-              uiState = uiState,
-              missionsInRadiusCount = missionsInRadiusCount,
-              onForceScale = onForceScale,
-              onSimulateStep = onSimulateStep,
-              onSpawnNearMission = onSpawnNearMission,
-              onSpawnHardMission = onSpawnHardMission,
-              onShuffleMissions = onShuffleMissions,
-              onReset = onReset,
-              onCloseDebug = onToggleDebugPanel,
-            )
-          }
-        } else {
-          androidx.compose.animation.AnimatedVisibility(
-            visible = uiState.debugPanelExpanded,
-            enter = fadeIn(tween(150)) + expandVertically(tween(180)),
-            exit = fadeOut(tween(120)) + shrinkVertically(tween(150)),
-          ) {
-            DiscreetDebugDrawer(
-              uiState = uiState,
-              missionsInRadiusCount = missionsInRadiusCount,
-              onForceScale = onForceScale,
-              onSimulateStep = onSimulateStep,
-              onSpawnNearMission = onSpawnNearMission,
-              onSpawnHardMission = onSpawnHardMission,
-              onShuffleMissions = onShuffleMissions,
-              onReset = onReset,
-              onCloseDebug = onToggleDebugPanel,
-            )
-          }
-        }
-
-        // =====================================================================
         // CAPA 1B: INTERFAZ PRINCIPAL (Barra inferior de estado y navegación base)
         // =====================================================================
         MainAppBottomBar(
           uiState = uiState,
           missionsInRadiusCount = missionsInRadiusCount,
           isWideMode = isWideMode,
-          onToggleDebugPanel = onToggleDebugPanel,
         )
       }
     }
@@ -344,7 +271,6 @@ fun MapScaleTestScreenContent(
 private fun MainAppHeaderLayer(
   uiState: MapScaleUiState,
   missionsInRadiusCount: Int,
-  onToggleDebugPanel: () -> Unit,
   onClose: (() -> Unit)?,
 ) {
   Surface(
@@ -402,65 +328,17 @@ private fun MainAppHeaderLayer(
         )
       }
 
-      Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-      ) {
-        Surface(
-          onClick = onToggleDebugPanel,
-          shape = CircleShape,
-          color = if (uiState.debugPanelExpanded) {
-            MaterialTheme.colorScheme.primaryContainer
-          } else {
-            MaterialTheme.colorScheme.surfaceContainerHigh
-          },
-          border = BorderStroke(
-            1.dp,
-            if (uiState.debugPanelExpanded) {
-              MaterialTheme.colorScheme.primary
-            } else {
-              MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
-            },
-          ),
+      if (onClose != null) {
+        IconButton(
+          onClick = onClose,
           modifier = Modifier
             .minimumInteractiveComponentSize()
-            .testTag("map_debug_toggle_chip"),
+            .testTag("map_lab_close_button"),
         ) {
-          Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-          ) {
-            Icon(
-              imageVector = Icons.Rounded.BugReport,
-              contentDescription = "Abrir o cerrar panel Debug",
-              tint = if (uiState.debugPanelExpanded) {
-                MaterialTheme.colorScheme.onPrimaryContainer
-              } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-              },
-              modifier = Modifier.size(16.dp),
-            )
-            Text(
-              text = "Debug",
-              style = MaterialTheme.typography.labelSmall,
-              fontWeight = FontWeight.SemiBold,
-            )
-          }
-        }
-
-        if (onClose != null) {
-          IconButton(
-            onClick = onClose,
-            modifier = Modifier
-              .minimumInteractiveComponentSize()
-              .testTag("map_lab_close_button"),
-          ) {
-            Icon(
-              imageVector = Icons.Rounded.Close,
-              contentDescription = "Volver al Radar principal",
-            )
-          }
+          Icon(
+            imageVector = Icons.Rounded.Close,
+            contentDescription = "Volver al Radar principal",
+          )
         }
       }
     }
@@ -472,7 +350,6 @@ private fun MainAppBottomBar(
   uiState: MapScaleUiState,
   missionsInRadiusCount: Int,
   isWideMode: Boolean,
-  onToggleDebugPanel: () -> Unit,
 ) {
   val selectedMission = remember(uiState.missions, uiState.selectedMissionId) {
     uiState.missions.firstOrNull { it.id == uiState.selectedMissionId } ?: uiState.missions.firstOrNull()
@@ -539,7 +416,6 @@ private fun MainAppBottomBar(
       Spacer(modifier = Modifier.width(8.dp))
 
       Surface(
-        onClick = onToggleDebugPanel,
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
       ) {
@@ -1208,156 +1084,6 @@ private fun UnifiedRadarMapLayer(
             .padding(10.dp),
         ) {
           renderGesturePill()
-        }
-      }
-    }
-  }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun DiscreetDebugDrawer(
-  uiState: MapScaleUiState,
-  missionsInRadiusCount: Int,
-  onForceScale: (MapViewScale) -> Unit,
-  onSimulateStep: (Float, Float) -> Unit,
-  onSpawnNearMission: () -> Unit,
-  onSpawnHardMission: () -> Unit,
-  onShuffleMissions: () -> Unit,
-  onReset: () -> Unit,
-  onCloseDebug: () -> Unit,
-) {
-  Card(
-    colors = CardDefaults.cardColors(
-      containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-    ),
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
-    shape = RoundedCornerShape(18.dp),
-    modifier = Modifier
-      .fillMaxWidth()
-      .padding(horizontal = 12.dp, vertical = 6.dp)
-      .heightIn(max = 260.dp)
-      .testTag("map_debug_panel"),
-  ) {
-    Column(
-      verticalArrangement = Arrangement.spacedBy(10.dp),
-      modifier = Modifier
-        .verticalScroll(rememberScrollState())
-        .padding(12.dp),
-    ) {
-      Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        Text(
-          text = "Panel Debug Discreto • En rango: $missionsInRadiusCount/${uiState.missions.size} • Botón: ${uiState.buttonVisibilityMode.label}",
-          style = MaterialTheme.typography.labelSmall,
-          fontWeight = FontWeight.Bold,
-          color = MaterialTheme.colorScheme.primary,
-          modifier = Modifier.weight(1f),
-        )
-        IconButton(
-          onClick = onCloseDebug,
-          modifier = Modifier.size(28.dp),
-        ) {
-          Icon(
-            imageVector = Icons.Rounded.Close,
-            contentDescription = "Cerrar debug",
-            modifier = Modifier.size(16.dp),
-          )
-        }
-      }
-
-      FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-      ) {
-        FilledTonalButton(
-          onClick = { onForceScale(MapViewScale.SCALE_50) },
-          contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-          modifier = Modifier.testTag("map_debug_force_50"),
-        ) { Text("50", style = MaterialTheme.typography.labelMedium) }
-
-        FilledTonalButton(
-          onClick = { onForceScale(MapViewScale.SCALE_75) },
-          contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-          modifier = Modifier.testTag("map_debug_force_75"),
-        ) { Text("75", style = MaterialTheme.typography.labelMedium) }
-
-        FilledTonalButton(
-          onClick = { onForceScale(MapViewScale.SCALE_100) },
-          contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-          modifier = Modifier.testTag("map_debug_force_100"),
-        ) { Text("100", style = MaterialTheme.typography.labelMedium) }
-
-        FilledTonalButton(
-          onClick = { onSimulateStep(-45f, 0f) },
-          contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
-          modifier = Modifier.testTag("map_debug_move_left"),
-        ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Oeste", modifier = Modifier.size(16.dp)) }
-
-        FilledTonalButton(
-          onClick = { onSimulateStep(0f, -45f) },
-          contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
-          modifier = Modifier.testTag("map_debug_move_up"),
-        ) { Icon(Icons.Rounded.ArrowUpward, contentDescription = "Norte", modifier = Modifier.size(16.dp)) }
-
-        FilledTonalButton(
-          onClick = { onSimulateStep(0f, 45f) },
-          contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
-          modifier = Modifier.testTag("map_debug_move_down"),
-        ) { Icon(Icons.Rounded.ArrowDownward, contentDescription = "Sur", modifier = Modifier.size(16.dp)) }
-
-        FilledTonalButton(
-          onClick = { onSimulateStep(45f, 0f) },
-          contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
-          modifier = Modifier.testTag("map_debug_move_right"),
-        ) { Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = "Este", modifier = Modifier.size(16.dp)) }
-      }
-
-      HorizontalDivider()
-
-      FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-      ) {
-        FilledTonalButton(
-          onClick = onSpawnNearMission,
-          contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-          modifier = Modifier.testTag("map_debug_spawn_near"),
-        ) {
-          Icon(Icons.Rounded.AddLocationAlt, contentDescription = null, modifier = Modifier.size(15.dp))
-          Spacer(modifier = Modifier.width(4.dp))
-          Text("+ Cercana", style = MaterialTheme.typography.labelSmall)
-        }
-        FilledTonalButton(
-          onClick = onSpawnHardMission,
-          contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-          modifier = Modifier.testTag("map_debug_spawn_hard"),
-        ) {
-          Icon(Icons.Rounded.WarningAmber, contentDescription = null, modifier = Modifier.size(15.dp))
-          Spacer(modifier = Modifier.width(4.dp))
-          Text("+ Difícil", style = MaterialTheme.typography.labelSmall)
-        }
-        OutlinedButton(
-          onClick = onShuffleMissions,
-          contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-          modifier = Modifier.testTag("map_debug_shuffle"),
-        ) {
-          Icon(Icons.Rounded.Shuffle, contentDescription = null, modifier = Modifier.size(15.dp))
-          Spacer(modifier = Modifier.width(4.dp))
-          Text("Mover", style = MaterialTheme.typography.labelSmall)
-        }
-        OutlinedButton(
-          onClick = onReset,
-          colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-          contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-          modifier = Modifier.testTag("map_debug_reset"),
-        ) {
-          Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(15.dp))
-          Spacer(modifier = Modifier.width(4.dp))
-          Text("Reset", style = MaterialTheme.typography.labelSmall)
         }
       }
     }

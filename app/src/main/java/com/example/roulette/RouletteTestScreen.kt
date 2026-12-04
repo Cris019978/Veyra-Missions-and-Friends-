@@ -2,7 +2,6 @@ package com.example.roulette
 
 import android.graphics.Paint
 import android.graphics.Typeface
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
@@ -36,34 +35,26 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Casino
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.ExpandLess
-import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.MilitaryTech
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.SettingsEthernet
 import androidx.compose.material.icons.rounded.TrackChanges
 import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -121,13 +112,9 @@ fun RouletteTestScreen(
     uiState = uiState,
     onSwitchView = stateManager::switchView,
     onSpinAnimated = { stateManager.spinOnceAnimated() },
-    onSpinInstant = stateManager::spinOnceInstant,
-    onSimulateBatch = stateManager::simulateBatchSpins,
     onClaimTitle = { title, equip -> stateManager.claimPendingTitle(title, equipAfterClaim = equip) },
     onClaimAllTitles = stateManager::claimAllPendingTitles,
     onEquipTitle = stateManager::equipProfileTitle,
-    onToggleDebugPanel = stateManager::toggleDebugPanel,
-    onReset = stateManager::resetAll,
     onClose = onClose,
     modifier = modifier,
     animationTier = animationTier,
@@ -140,10 +127,6 @@ fun RouletteTestScreenContent(
   uiState: RouletteUiState,
   onSwitchView: (RouletteDisplayView) -> Unit,
   onSpinAnimated: () -> Unit,
-  onSpinInstant: () -> Unit,
-  onSimulateBatch: (Int) -> Unit,
-  onToggleDebugPanel: () -> Unit,
-  onReset: () -> Unit,
   onClose: (() -> Unit)? = null,
   modifier: Modifier = Modifier,
   animationTier: String = "high",
@@ -323,18 +306,6 @@ fun RouletteTestScreenContent(
         item(key = "spin_missions") {
           SpinMissionsCard(missions = uiState.spinMissions)
         }
-
-        item(key = "debug_panel") {
-          RouletteDebugPanel(
-            uiState = uiState,
-            animationTier = animationTier,
-            onToggleExpand = onToggleDebugPanel,
-            onSpinInstant = onSpinInstant,
-            onSimulate10 = { onSimulateBatch(10) },
-            onSimulate50 = { onSimulateBatch(50) },
-            onReset = onReset,
-          )
-        }
       }
     }
   }
@@ -372,7 +343,7 @@ private fun RouletteHeaderBar(
         ) {
           Icon(
             imageVector = Icons.Rounded.Close,
-            contentDescription = "Cerrar prueba de ruleta",
+            contentDescription = "Cerrar ruleta",
           )
         }
       }
@@ -1259,281 +1230,6 @@ private fun SpinMissionsCard(missions: List<RouletteSpinMission>) {
         }
       }
     }
-  }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun RouletteDebugPanel(
-  uiState: RouletteUiState,
-  animationTier: String = "high",
-  onToggleExpand: () -> Unit,
-  onSpinInstant: () -> Unit,
-  onSimulate10: () -> Unit,
-  onSimulate50: () -> Unit,
-  onReset: () -> Unit,
-) {
-  val isLowTier = animationTier == "low"
-  Card(
-    colors = CardDefaults.cardColors(
-      containerColor = MaterialTheme.colorScheme.surfaceContainer,
-    ),
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
-    modifier = Modifier
-      .fillMaxWidth()
-      .testTag("roulette_debug_panel"),
-  ) {
-    Column(
-      verticalArrangement = Arrangement.spacedBy(12.dp),
-      modifier = Modifier.padding(14.dp),
-    ) {
-      Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-          Icon(
-            imageVector = Icons.Rounded.BugReport,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-          )
-          Column {
-            Text(
-              text = "Panel Debug (En Memoria)",
-              style = MaterialTheme.typography.titleSmall,
-              fontWeight = FontWeight.Bold,
-            )
-            Text(
-              text = "Simulación rápida y monitoreo anti-fórmula",
-              style = MaterialTheme.typography.labelSmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-          }
-        }
-        IconButton(onClick = onToggleExpand) {
-          Icon(
-            imageVector = if (uiState.debugPanelExpanded) {
-              Icons.Rounded.ExpandLess
-            } else {
-              Icons.Rounded.ExpandMore
-            },
-            contentDescription = if (uiState.debugPanelExpanded) "Ocultar debug" else "Mostrar debug",
-          )
-        }
-      }
-
-      FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        FilledTonalButton(
-          onClick = onSpinInstant,
-          enabled = !uiState.isSpinning,
-          modifier = Modifier.testTag("roulette_debug_spin_1"),
-        ) {
-          Text("Girar x1")
-        }
-        FilledTonalButton(
-          onClick = onSimulate10,
-          enabled = !uiState.isSpinning,
-          modifier = Modifier.testTag("roulette_debug_sim_10"),
-        ) {
-          Text("Simular x10")
-        }
-        FilledTonalButton(
-          onClick = onSimulate50,
-          enabled = !uiState.isSpinning,
-          modifier = Modifier.testTag("roulette_debug_sim_50"),
-        ) {
-          Text("Simular x50")
-        }
-        OutlinedButton(
-          onClick = onReset,
-          colors = ButtonDefaults.outlinedButtonColors(
-            contentColor = MaterialTheme.colorScheme.error,
-          ),
-          modifier = Modifier.testTag("roulette_debug_reset"),
-        ) {
-          Icon(
-            imageVector = Icons.Rounded.Refresh,
-            contentDescription = null,
-            modifier = Modifier.size(16.dp),
-          )
-          Spacer(modifier = Modifier.width(4.dp))
-          Text("Reset")
-        }
-      }
-
-      val renderDebugBody: @Composable () -> Unit = {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-          HorizontalDivider()
-          Text(
-            text = "Porcentajes en Vivo y Banda de Oscilación",
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-          )
-
-          uiState.prizeProbabilities.forEach { snap ->
-            key(snap.prize.id) {
-              ProbabilityRow(snapshot = snap)
-            }
-          }
-
-          HorizontalDivider()
-          Text(
-            text = "Historial Reciente (${uiState.spinHistory.size})",
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-          )
-
-          if (uiState.spinHistory.isEmpty()) {
-            Text(
-              text = "Sin tiradas todavía. Usa Girar x1 o Simular x10/x50.",
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-          } else {
-            val visibleHistory = remember(uiState.spinHistory) { uiState.spinHistory.take(12) }
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-              visibleHistory.forEach { rec ->
-                key(rec.spinNumber) {
-                  val metaText = remember(rec.winningProbabilityPercent, rec.bonusFloorXp, rec.wasSimulatedBatch) {
-                    buildString {
-                      append(String.format(Locale.US, "%.2f%%", rec.winningProbabilityPercent))
-                      if (rec.bonusFloorXp > 0L) append(" +50 XP")
-                      if (rec.wasSimulatedBatch) append(" [SIM]")
-                    }
-                  }
-                  Row(
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth(),
-                  ) {
-                    Text(
-                      text = "#${rec.spinNumber} • ${rec.prize.title}",
-                      style = MaterialTheme.typography.bodySmall,
-                      fontWeight = FontWeight.Medium,
-                      maxLines = 1,
-                      overflow = TextOverflow.Ellipsis,
-                      modifier = Modifier.weight(1f),
-                    )
-                    Text(
-                      text = metaText,
-                      style = MaterialTheme.typography.labelSmall,
-                      color = rec.prize.rarity.accentColor,
-                    )
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-
-      if (isLowTier) {
-        if (uiState.debugPanelExpanded) {
-          renderDebugBody()
-        }
-      } else {
-        AnimatedVisibility(visible = uiState.debugPanelExpanded) {
-          renderDebugBody()
-        }
-      }
-    }
-  }
-}
-
-@Composable
-private fun ProbabilityRow(snapshot: PrizeProbabilitySnapshot) {
-  // OPT: Recordar textos formateados y colores para no ejecutar String.format en recomposiciones ajenas.
-  val deltaText = remember(snapshot.probability, snapshot.previousProbability) {
-    val delta = snapshot.deltaPercent
-    when {
-      delta > 0.005 -> String.format(Locale.US, "+%.2f%%", delta)
-      delta < -0.005 -> String.format(Locale.US, "%.2f%%", delta)
-      else -> "0.00%"
-    }
-  }
-  val percentText = remember(snapshot.probability) {
-    String.format(Locale.US, "%.2f%%", snapshot.probabilityPercent)
-  }
-  val deltaColor = when {
-    snapshot.deltaPercent > 0.005 -> Color(0xFF34D399)
-    snapshot.deltaPercent < -0.005 -> Color(0xFFF87171)
-    else -> MaterialTheme.colorScheme.onSurfaceVariant
-  }
-  val tierColor = when (snapshot.oscillationTier) {
-    OscillationTier.HIGH_VOLATILITY -> Color(0xFFF59E0B)
-    OscillationTier.MODERATE -> Color(0xFF38BDF8)
-    OscillationTier.CONTAINED -> Color(0xFFA78BFA)
-  }
-
-  Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-    Row(
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.SpaceBetween,
-      modifier = Modifier.fillMaxWidth(),
-    ) {
-      Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier.weight(1f),
-      ) {
-        Box(
-          modifier = Modifier
-            .size(8.dp)
-            .clip(CircleShape)
-            .background(snapshot.prize.rarity.accentColor),
-        )
-        Text(
-          text = snapshot.prize.title,
-          style = MaterialTheme.typography.bodySmall,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-          modifier = Modifier.weight(1f, fill = false),
-        )
-        Surface(
-          shape = RoundedCornerShape(6.dp),
-          color = tierColor.copy(alpha = 0.16f),
-        ) {
-          Text(
-            text = snapshot.oscillationTier.label,
-            style = MaterialTheme.typography.labelSmall,
-            fontSize = 9.sp,
-            color = tierColor,
-            modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
-          )
-        }
-      }
-
-      Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-          text = deltaText,
-          style = MaterialTheme.typography.labelSmall,
-          color = deltaColor,
-        )
-        Text(
-          text = percentText,
-          style = MaterialTheme.typography.labelMedium,
-          fontWeight = FontWeight.Bold,
-        )
-      }
-    }
-
-    LinearProgressIndicator(
-      progress = { snapshot.probability.toFloat().coerceIn(0f, 1f) },
-      color = snapshot.prize.rarity.accentColor,
-      trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-      modifier = Modifier
-        .fillMaxWidth()
-        .height(4.dp)
-        .clip(CircleShape),
-    )
   }
 }
 

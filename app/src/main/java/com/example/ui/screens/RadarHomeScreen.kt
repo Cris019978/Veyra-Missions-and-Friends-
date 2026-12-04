@@ -104,10 +104,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.BuildConfig
 import com.example.R
 import com.example.ble.BleHardwareStatus
-import com.example.ble.BleProximityZone
 import com.example.ble.VeyraBleUiSnapshot
 import com.example.data.model.Mission
 import com.example.data.model.MissionCategory
@@ -156,8 +154,6 @@ fun RadarHomeScreen(
   bleSnapshot: VeyraBleUiSnapshot = VeyraBleUiSnapshot(),
   onRequestBlePermissions: () -> Unit = {},
   onOpenBluetoothSettings: () -> Unit = {},
-  onInjectBleDebugSignal: (BleProximityZone, Boolean) -> Unit = { _, _ -> },
-  onClearBleDebugSignals: () -> Unit = {},
   onMainMapOpenChanged: (Boolean) -> Unit = {},
   useExternalConfettiHost: Boolean = false,
   modifier: Modifier = Modifier,
@@ -355,7 +351,7 @@ fun RadarHomeScreen(
                 ) {
                   Icon(
                     imageVector = Icons.Rounded.Casino,
-                    contentDescription = "Abrir Ruleta Lab",
+                    contentDescription = "Abrir Ruleta",
                     tint = MaterialTheme.colorScheme.primary,
                   )
                 }
@@ -703,8 +699,6 @@ fun RadarHomeScreen(
             bleSnapshot = bleSnapshot,
             onRequestBlePermissions = onRequestBlePermissions,
             onOpenBluetoothSettings = onOpenBluetoothSettings,
-            onInjectDebugSignal = onInjectBleDebugSignal,
-            onClearDebugSignals = onClearBleDebugSignals,
             modifier = Modifier.padding(horizontal = 16.dp),
           )
         }
@@ -1749,14 +1743,11 @@ private fun categoryColor(key: String, primary: Color, tertiary: Color): Color =
   else -> primary
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BleProximitySectionCard(
   bleSnapshot: VeyraBleUiSnapshot,
   onRequestBlePermissions: () -> Unit,
   onOpenBluetoothSettings: () -> Unit,
-  onInjectDebugSignal: (BleProximityZone, Boolean) -> Unit,
-  onClearDebugSignals: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val primaryColor = MaterialTheme.colorScheme.primary
@@ -1894,73 +1885,6 @@ private fun BleProximitySectionCard(
                   }
                 }
               }
-            }
-          }
-        }
-      }
-
-      // Controles exclusivos de compilación DEBUG para probar zonas BLE y TTL con un solo teléfono
-      if (BuildConfig.DEBUG) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-          Text(
-            text = "Simulador BLE (Debug) • Expiradas limpiadas: ${bleSnapshot.expiredCleanedCount}",
-            style = MaterialTheme.typography.labelSmall,
-            color = primaryColor,
-            fontWeight = FontWeight.SemiBold,
-          )
-          FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-          ) {
-            FilledTonalButton(
-              onClick = { onInjectDebugSignal(BleProximityZone.INMEDIATO, false) },
-              shape = CircleShape,
-              contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-              modifier = Modifier
-                .minimumInteractiveComponentSize()
-                .testTag("ble_sim_inmediato_btn"),
-            ) {
-              Text("Inmediato", style = MaterialTheme.typography.labelSmall)
-            }
-            FilledTonalButton(
-              onClick = { onInjectDebugSignal(BleProximityZone.CERCA, false) },
-              shape = CircleShape,
-              contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-              modifier = Modifier
-                .minimumInteractiveComponentSize()
-                .testTag("ble_sim_cerca_btn"),
-            ) {
-              Text("Cerca", style = MaterialTheme.typography.labelSmall)
-            }
-            FilledTonalButton(
-              onClick = { onInjectDebugSignal(BleProximityZone.EN_ALCANCE, false) },
-              shape = CircleShape,
-              contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-              modifier = Modifier
-                .minimumInteractiveComponentSize()
-                .testTag("ble_sim_alcance_btn"),
-            ) {
-              Text("En alcance", style = MaterialTheme.typography.labelSmall)
-            }
-            OutlinedButton(
-              onClick = { onInjectDebugSignal(BleProximityZone.CERCA, true) },
-              shape = CircleShape,
-              contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-              modifier = Modifier
-                .minimumInteractiveComponentSize()
-                .testTag("ble_sim_caducada_btn"),
-            ) {
-              Text("Caducada", style = MaterialTheme.typography.labelSmall)
-            }
-            OutlinedButton(
-              onClick = onClearDebugSignals,
-              shape = CircleShape,
-              contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-              modifier = Modifier
-                .minimumInteractiveComponentSize()
-                .testTag("ble_sim_clear_btn"),
-            ) {
-              Text("Limpiar", style = MaterialTheme.typography.labelSmall)
             }
           }
         }
