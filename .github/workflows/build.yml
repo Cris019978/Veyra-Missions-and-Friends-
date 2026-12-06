@@ -1,4 +1,4 @@
-name: Build Veyra Android APK
+name: Build Veyra Release APK
 
 on:
   push:
@@ -9,7 +9,7 @@ on:
 
 jobs:
   build:
-    name: Build Debug APK
+    name: Build Signed Release APK (1.1.0)
     runs-on: ubuntu-latest
 
     steps:
@@ -27,29 +27,80 @@ jobs:
         with:
           gradle-version: '9.3.1'
 
-      - name: Ensure debug keystore
+      - name: Prepare release keystore from GitHub Secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 || secrets.RELEASE_KEYSTORE_BASE64 || secrets.ANDROID_KEYSTORE_BASE64 || secrets.KEYSTORE }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD || secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.STORE_PASSWORD || secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS || secrets.RELEASE_KEY_ALIAS }}
         run: |
-          if [ ! -s debug.keystore ] && [ -s debug.keystore.base64 ]; then
-            base64 -d debug.keystore.base64 > debug.keystore || rm -f debug.keystore
-          fi
-          if [ ! -s debug.keystore ]; then
-            keytool -genkeypair -noprompt -keystore debug.keystore \
-              -storepass android -alias androiddebugkey -keypass android \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
+          KEYSTORE_FILE="$GITHUB_WORKSPACE/my-upload-key.jks"
+          if [ -n "$KEYSTORE_B64" ]; then
+            printf '%s' "$KEYSTORE_B64" | tr -d '\r\n ' | base64 -d > "$KEYSTORE_FILE"
           fi
 
-      - name: Build Debug APK
-        run: gradle assembleDebug --stacktrace --info
+          if [ ! -s "$KEYSTORE_FILE" ] || [ -z "$STORE_PASSWORD" ]; then
+            echo "::error::Faltan credenciales de firma en GitHub Actions (KEYSTORE_BASE64, STORE_PASSWORD y KEY_PASSWORD)."
+            exit 1
+          fi
 
-      - name: Package named Veyra APK
+          # Garantiza compatibilidad con signingConfigs.release (keyAlias = "upload") sin alterar el certificado
+          if ! keytool -list -keystore "$KEYSTORE_FILE" -storepass "$STORE_PASSWORD" -alias upload >/dev/null 2>&1; then
+            SRC_ALIAS="${KEY_ALIAS:-}"
+            if [ -z "$SRC_ALIAS" ]; then
+              SRC_ALIAS=$(keytool -list -keystore "$KEYSTORE_FILE" -storepass "$STORE_PASSWORD" 2>/dev/null \
+                | awk -F',' '/PrivateKeyEntry/{print $1; exit}' | xargs)
+            fi
+            if [ -z "$SRC_ALIAS" ]; then
+              SRC_ALIAS="veyra-key"
+            fi
+            echo "Mapeando alias '$SRC_ALIAS' -> 'upload' en copia temporal del runner..."
+            keytool -changealias -noprompt \
+              -keystore "$KEYSTORE_FILE" \
+              -storepass "$STORE_PASSWORD" \
+              -alias "$SRC_ALIAS" \
+              -destalias "upload" \
+              -keypass "$KEY_PASSWORD" || \
+            keytool -changealias -noprompt \
+              -keystore "$KEYSTORE_FILE" \
+              -storepass "$STORE_PASSWORD" \
+              -alias "$SRC_ALIAS" \
+              -destalias "upload"
+          fi
+
+      - name: Build Release APK
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD || secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.STORE_PASSWORD || secrets.KEYSTORE_PASSWORD }}
+        run: gradle assembleRelease --stacktrace --info
+
+      - name: Verify signed Release APK and package artifact
         run: |
+          APK_PATH="app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$APK_PATH" ]; then
+            echo "::error::No se generó app/build/outputs/apk/release/app-release.apk"
+            exit 1
+          fi
+
+          APKSIGNER=$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --print-certs "$APK_PATH"
+          else
+            keytool -printcert -jarfile "$APK_PATH"
+          fi
+
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/Veyra-1.0-Alpha.apk
+          cp "$APK_PATH" dist/Veyra-1.1.0-release.apk
+          ls -lh dist/Veyra-1.1.0-release.apk
 
-      - name: Upload Veyra Alpha APK
+      - name: Clean temporary keystore
+        if: always()
+        run: rm -f "$GITHUB_WORKSPACE/my-upload-key.jks"
+
+      - name: Upload Veyra Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: Veyra-1.0-Alpha-APK
-          path: dist/Veyra-1.0-Alpha.apk
+          name: Veyra-1.1.0-Release-APK
+          path: dist/Veyra-1.1.0-release.apk
           if-no-files-found: error
