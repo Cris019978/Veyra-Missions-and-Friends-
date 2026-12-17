@@ -62,6 +62,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.model.Mission
+import com.example.ui.theme.contrastOnColor
 import kotlinx.coroutines.delay
 import kotlin.random.Random
 
@@ -73,11 +74,11 @@ private data class InlineWireNode(
 )
 
 private val INLINE_WIRE_NODES = listOf(
-  InlineWireNode("red", "Rojo", "A1", Color(0xFFEF4444)),
-  InlineWireNode("blue", "Azul", "B2", Color(0xFF3B82F6)),
-  InlineWireNode("green", "Verde", "C3", Color(0xFF10B981)),
-  InlineWireNode("amber", "Ámbar", "D4", Color(0xFFF59E0B)),
-  InlineWireNode("violet", "Violeta", "E5", Color(0xFF8B5CF6)),
+  InlineWireNode("red", "A1 Blanco", "A1", Color(0xFFE5E5E5)),
+  InlineWireNode("blue", "B2 Plata", "B2", Color(0xFFBDBDBD)),
+  InlineWireNode("green", "C3 Gris", "C3", Color(0xFF8C8C8C)),
+  InlineWireNode("amber", "D4 Grafito", "D4", Color(0xFF595959)),
+  InlineWireNode("violet", "E5 Carbón", "E5", Color(0xFF383838)),
 )
 
 private data class MemoryPad(
@@ -88,10 +89,10 @@ private data class MemoryPad(
 )
 
 private val MEMORY_PADS = listOf(
-  MemoryPad(0, "▲", "Norte", Color(0xFFFF7043)),
-  MemoryPad(1, "◆", "Este", Color(0xFF29B6F6)),
-  MemoryPad(2, "●", "Sur", Color(0xFF66BB6A)),
-  MemoryPad(3, "★", "Pulso", Color(0xFFAB47BC)),
+  MemoryPad(0, "▲", "Norte", Color(0xFF595959)),
+  MemoryPad(1, "◆", "Este", Color(0xFF424242)),
+  MemoryPad(2, "●", "Sur", Color(0xFF2E2E2E)),
+  MemoryPad(3, "★", "Pulso", Color(0xFF1F1F1F)),
 )
 
 private val INLINE_SOLVED_TILES = listOf(1, 2, 3, 4, 5, 6, 7, 8, 0)
@@ -390,7 +391,7 @@ private fun InlineWireBoard(
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     Surface(
-      color = Color(0xFF0F172A),
+      color = Color(0xFF0A0A0A),
       shape = RoundedCornerShape(18.dp),
       modifier = Modifier
         .fillMaxWidth()
@@ -445,10 +446,11 @@ private fun InlineWireBoard(
                   .testTag("inline_wire_left_${node.id}"),
                 contentAlignment = Alignment.Center,
               ) {
+                val nodeFg = node.color.contrastOnColor()
                 if (isConnected) {
-                  Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                  Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = nodeFg, modifier = Modifier.size(18.dp))
                 } else {
-                  Text(node.code, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = Color.White)
+                  Text(node.code, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = nodeFg)
                 }
               }
             }
@@ -492,10 +494,11 @@ private fun InlineWireBoard(
                   .testTag("inline_wire_right_${node.id}"),
                 contentAlignment = Alignment.Center,
               ) {
+                val rightFg = node.color.contrastOnColor()
                 if (isConnected) {
-                  Icon(Icons.Rounded.Bolt, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                  Icon(Icons.Rounded.Bolt, contentDescription = null, tint = rightFg, modifier = Modifier.size(18.dp))
                 } else {
-                  Text(node.code, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = Color.White)
+                  Text(node.code, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = rightFg)
                 }
               }
             }
@@ -517,14 +520,14 @@ private fun InlineSlidingTileBoard(
   val isSolved = tiles == INLINE_SOLVED_TILES
   val palette = remember {
     listOf(
-      Color(0xFF5E35B1),
-      Color(0xFF3949AB),
-      Color(0xFF1E88E5),
-      Color(0xFF00897B),
-      Color(0xFF43A047),
-      Color(0xFFFB8C00),
-      Color(0xFFE53935),
-      Color(0xFF8E24AA),
+      Color(0xFF212121),
+      Color(0xFF2B2B2B),
+      Color(0xFF363636),
+      Color(0xFF404040),
+      Color(0xFF4A4A4A),
+      Color(0xFF545454),
+      Color(0xFF5E5E5E),
+      Color(0xFF686868),
     )
   }
 

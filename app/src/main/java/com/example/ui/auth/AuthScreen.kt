@@ -87,6 +87,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
@@ -111,18 +113,18 @@ import com.example.ui.components.ConfettiCelebrationOverlay
 import com.example.ui.components.RoleTitleBadge
 import kotlinx.coroutines.delay
 
-private val DarkObsidian = Color(0xFF0B0E14)
-private val DarkCardSurface = Color(0xFF141923)
-private val DarkCardBorder = Color(0xFF253042)
-private val DarkInputFill = Color(0xFF0F141D)
-private val VeyraTeal = Color(0xFF00E5C3)
-private val VeyraTealContent = Color(0xFF05241F)
-private val VeyraTextPrimary = Color(0xFFF1F5F9)
-private val VeyraTextSecondary = Color(0xFF94A3B8)
-private val VeyraErrorBg = Color(0xFF3A1419)
-private val VeyraErrorText = Color(0xFFFFB4AB)
+private val DarkObsidian = Color(0xFF000000)
+private val DarkCardSurface = Color(0xFF101010)
+private val DarkCardBorder = Color(0xFF2B2B2B)
+private val DarkInputFill = Color(0xFF090909)
+private val VeyraTeal = Color(0xFFFFFFFF)
+private val VeyraTealContent = Color(0xFF000000)
+private val VeyraTextPrimary = Color(0xFFF5F5F5)
+private val VeyraTextSecondary = Color(0xFFA3A3A3)
+private val VeyraErrorBg = Color(0xFF1F1F1F)
+private val VeyraErrorText = Color(0xFFE5E5E5)
 
-private val TriforceGold = Color(0xFFFBBF24)
+private val TriforceGold = Color(0xFFD4D4D4)
 
 @Composable
 fun AuthScreen(
@@ -242,9 +244,9 @@ fun AuthScreen(
   val bgBrush = remember {
     Brush.radialGradient(
       colors = listOf(
-        VeyraTeal.copy(alpha = 0.14f),
+        Color(0xFF181818),
         DarkObsidian,
-        Color(0xFF07090D),
+        Color(0xFF000000),
       ),
       radius = 950f,
     )
@@ -288,11 +290,15 @@ fun AuthScreen(
             .height(158.dp),
         ) {
           Box(modifier = Modifier.fillMaxSize()) {
+            val monoFilter = remember {
+              ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+            }
             Image(
               painter = painterResource(id = R.drawable.img_auth_hero),
               contentDescription = stringResource(id = R.string.auth_title),
               contentScale = ContentScale.Crop,
               alpha = 0.42f,
+              colorFilter = monoFilter,
               modifier = Modifier.fillMaxSize(),
             )
             Box(

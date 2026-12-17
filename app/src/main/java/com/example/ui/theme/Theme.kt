@@ -1,14 +1,10 @@
 package com.example.ui.theme
 
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
 enum class ThemeModeOption(val key: String, val label: String) {
@@ -17,24 +13,29 @@ enum class ThemeModeOption(val key: String, val label: String) {
   DARK("dark", "Oscuro");
 
   companion object {
-    fun fromKey(key: String): ThemeModeOption = entries.firstOrNull { it.key == key } ?: SYSTEM
+    fun fromKey(key: String): ThemeModeOption = entries.firstOrNull { it.key == key } ?: DARK
   }
 }
 
 enum class PaletteOption(val key: String, val label: String) {
-  DYNAMIC("dynamic", "Material You (Fondo)"),
-  EMERALD("emerald", "Radar Esmeralda"),
-  CORAL("coral", "Pulso Coral"),
-  INDIGO("indigo", "Índigo Cósmico"),
-  AMBER("amber", "Solar Dorado");
+  MONOCHROME("monochrome", "Negro Puro"),
+  GRAPHITE("graphite", "Grafito"),
+  SILVER("silver", "Plata Táctica"),
+  ASH("ash", "Ceniza Mate");
 
   companion object {
-    fun fromKey(key: String): PaletteOption = entries.firstOrNull { it.key == key } ?: DYNAMIC
+    fun fromKey(key: String): PaletteOption = when (key) {
+      "monochrome", "dynamic" -> MONOCHROME
+      "graphite", "emerald" -> GRAPHITE
+      "silver", "indigo" -> SILVER
+      "ash", "coral", "amber" -> ASH
+      else -> MONOCHROME
+    }
   }
 }
 
 enum class RadarStyleOption(val key: String, val label: String) {
-  NEON("neon", "Pulso Neón"),
+  NEON("neon", "Pulso Monocromo"),
   CLASSIC("classic", "Clásico"),
   COMPASS("compass", "Brújula Táctica");
 
@@ -65,8 +66,8 @@ enum class AnimationTierOption(val key: String, val label: String, val desc: Str
 
 @Composable
 fun RadarQuestTheme(
-  themeMode: String = "system",
-  paletteKey: String = "dynamic",
+  themeMode: String = "dark",
+  paletteKey: String = "monochrome",
   cornerStyle: String = "soft",
   content: @Composable () -> Unit,
 ) {
@@ -76,19 +77,11 @@ fun RadarQuestTheme(
     ThemeModeOption.DARK -> true
   }
 
-  val context = LocalContext.current
   val colorScheme = when (PaletteOption.fromKey(paletteKey)) {
-    PaletteOption.DYNAMIC -> {
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-      } else {
-        if (isDark) EmeraldDark else EmeraldLight
-      }
-    }
-    PaletteOption.EMERALD -> if (isDark) EmeraldDark else EmeraldLight
-    PaletteOption.CORAL -> if (isDark) CoralDark else CoralLight
-    PaletteOption.INDIGO -> if (isDark) IndigoDark else IndigoLight
-    PaletteOption.AMBER -> if (isDark) AmberDark else AmberLight
+    PaletteOption.MONOCHROME -> if (isDark) MonoPureDark else MonoPureLight
+    PaletteOption.GRAPHITE -> if (isDark) MonoGraphiteDark else MonoGraphiteLight
+    PaletteOption.SILVER -> if (isDark) MonoSilverDark else MonoSilverLight
+    PaletteOption.ASH -> if (isDark) MonoAshDark else MonoAshLight
   }
 
   val shapes = when (CornerStyleOption.fromKey(cornerStyle)) {

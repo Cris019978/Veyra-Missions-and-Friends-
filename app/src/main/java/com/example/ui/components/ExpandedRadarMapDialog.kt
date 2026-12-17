@@ -290,6 +290,11 @@ fun ExpandedRadarMapDialog(
               OsmSafePlaceFinder.configureOsmdroid(ctx)
               MapView(ctx).apply {
                 setTileSource(TileSourceFactory.MAPNIK)
+                overlayManager.tilesOverlay.setColorFilter(
+                  android.graphics.ColorMatrixColorFilter(
+                    android.graphics.ColorMatrix().apply { setSaturation(0f) },
+                  ),
+                )
                 setMultiTouchControls(!pauseMapUpdates)
                 zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
                 isTilesScaledToDpi = true
@@ -422,9 +427,10 @@ fun ExpandedRadarMapDialog(
               nearbyPlayers.forEach { playerItem ->
                 if (playerItem.profile.latitude != 0.0 || playerItem.profile.longitude != 0.0) {
                   val pPoint = GeoPoint(playerItem.profile.latitude, playerItem.profile.longitude)
-                  val pColor = runCatching {
-                    android.graphics.Color.parseColor(playerItem.profile.avatarColorHex)
-                  }.getOrElse { primaryColor.toArgb() }
+                  val pColor = com.example.ui.theme.parseMonochromeColor(
+                    playerItem.profile.avatarColorHex,
+                    primaryColor,
+                  ).toArgb()
                   val playerIcon = pinDrawableCache.getOrPut("p_$pColor") {
                     createPlayerPinDrawable(context, pColor)
                   }
@@ -515,7 +521,7 @@ fun ExpandedRadarMapDialog(
                   val blockHash = ((colIdx * 31 + rowIdx * 17) and 7)
                   if (blockHash == 1 || blockHash == 5) {
                     drawRoundRect(
-                      color = Color(0xFF1B8E6E).copy(alpha = 0.08f),
+                      color = primaryColor.copy(alpha = 0.08f),
                       topLeft = Offset(bx + 6f, by + 6f),
                       size = Size(stepPx - 12f, stepPx - 12f),
                       cornerRadius = CornerRadius(14f, 14f),
@@ -739,9 +745,10 @@ fun ExpandedRadarMapDialog(
               val dy = (panOffset.y + distPx * sin(angleRad)).roundToInt()
 
               val playerDotColor = remember(playerItem.profile.avatarColorHex, primaryColor) {
-                runCatching {
-                  Color(android.graphics.Color.parseColor(playerItem.profile.avatarColorHex))
-                }.getOrElse { primaryColor }
+                com.example.ui.theme.parseMonochromeColor(
+                  playerItem.profile.avatarColorHex,
+                  primaryColor,
+                )
               }
 
               Column(
@@ -812,7 +819,7 @@ fun ExpandedRadarMapDialog(
                 Icon(
                   imageVector = Icons.Rounded.VerifiedUser,
                   contentDescription = null,
-                  tint = Color(0xFF1B8E6E),
+                  tint = MaterialTheme.colorScheme.primary,
                   modifier = Modifier.size(16.dp),
                 )
                 Text(

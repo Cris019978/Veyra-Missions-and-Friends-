@@ -505,7 +505,7 @@ private fun ClassicRouletteWheel(
   val sectorSpecs = remember(prizes, lastWonPrizeId, isSpinning, onSurfaceColor) {
     val count = prizes.size.coerceAtLeast(1)
     val sweep = 360f / count
-    val highRiskTextArgb = Color(0xFFFCA5A5).toArgb()
+    val highRiskTextArgb = Color(0xFFFFFFFF).toArgb()
     val normalTextArgb = onSurfaceColor.toArgb()
     prizes.mapIndexed { idx, prize ->
       val startDeg = -90f - (sweep / 2f) + (idx * sweep)
@@ -796,7 +796,7 @@ private fun TapePrizeTile(
   val borderStroke = remember(isHighlighted, prize.isHighRisk, prize.rarity, primaryColor) {
     val borderColor = when {
       isHighlighted -> primaryColor
-      prize.isHighRisk -> Color(0xFFEF4444)
+      prize.isHighRisk -> Color(0xFFFFFFFF)
       else -> prize.rarity.accentColor.copy(alpha = 0.7f)
     }
     BorderStroke(if (isHighlighted) 2.5.dp else 1.5.dp, borderColor)
@@ -829,7 +829,7 @@ private fun TapePrizeTile(
           style = MaterialTheme.typography.labelSmall,
           fontSize = 9.sp,
           fontWeight = FontWeight.Bold,
-          color = if (prize.isHighRisk) Color(0xFFFCA5A5) else prize.rarity.accentColor,
+          color = if (prize.isHighRisk) Color(0xFFFFFFFF) else prize.rarity.accentColor,
           maxLines = 1,
           modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
         )
@@ -929,7 +929,7 @@ private fun LastRewardBanner(
               text = "Misión completada: $completedMissionTitle",
               style = MaterialTheme.typography.labelSmall,
               fontWeight = FontWeight.SemiBold,
-              color = Color(0xFF6EE7B7),
+              color = Color(0xFFE5E5E5),
             )
           }
         }
@@ -1021,7 +1021,7 @@ private fun UnlocksAndMissionsSummaryCard(
           text = "Disponibles para reclamar:",
           style = MaterialTheme.typography.labelMedium,
           fontWeight = FontWeight.Bold,
-          color = Color(0xFFFBBF24),
+          color = MaterialTheme.colorScheme.primary,
         )
         FlowRow(
           horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1199,7 +1199,7 @@ private fun SpinMissionsCard(missions: List<RouletteSpinMission>) {
                   },
                   contentDescription = null,
                   tint = if (mission.isCompleted) {
-                    Color(0xFF34D399)
+                    MaterialTheme.colorScheme.primary
                   } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
                   },

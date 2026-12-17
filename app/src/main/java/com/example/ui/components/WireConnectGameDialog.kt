@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.data.model.Mission
+import com.example.ui.theme.contrastOnColor
 
 private data class WireColorNode(
   val id: String,
@@ -66,11 +67,11 @@ private data class WireColorNode(
 )
 
 private val WIRE_NODES = listOf(
-  WireColorNode("red", "Rojo", "A1", Color(0xFFEF4444)),
-  WireColorNode("blue", "Azul", "B2", Color(0xFF3B82F6)),
-  WireColorNode("green", "Verde", "C3", Color(0xFF10B981)),
-  WireColorNode("amber", "Ámbar", "D4", Color(0xFFF59E0B)),
-  WireColorNode("violet", "Violeta", "E5", Color(0xFF8B5CF6)),
+  WireColorNode("red", "A1 Blanco", "A1", Color(0xFFE5E5E5)),
+  WireColorNode("blue", "B2 Plata", "B2", Color(0xFFBDBDBD)),
+  WireColorNode("green", "C3 Gris", "C3", Color(0xFF8C8C8C)),
+  WireColorNode("amber", "D4 Grafito", "D4", Color(0xFF595959)),
+  WireColorNode("violet", "E5 Carbón", "E5", Color(0xFF383838)),
 )
 
 @Composable
@@ -131,13 +132,13 @@ fun WireConnectGameDialog(
               modifier = Modifier
                 .size(40.dp)
                 .clip(CircleShape)
-                .background(Color(0xFF00897B).copy(alpha = 0.16f)),
+                .background(MaterialTheme.colorScheme.primaryContainer),
               contentAlignment = Alignment.Center,
             ) {
               Icon(
                 imageVector = Icons.Rounded.Cable,
                 contentDescription = null,
-                tint = Color(0xFF00897B),
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
               )
             }
             Column {
@@ -199,7 +200,7 @@ fun WireConnectGameDialog(
 
         // Interactive Circuit Board
         Surface(
-          color = Color(0xFF0F172A),
+          color = Color(0xFF0A0A0A),
           shape = RoundedCornerShape(22.dp),
           modifier = Modifier
             .fillMaxWidth()
@@ -274,14 +275,15 @@ fun WireConnectGameDialog(
                       .semantics { contentDescription = "Terminal izquierda ${node.label}" },
                     contentAlignment = Alignment.Center,
                   ) {
+                    val nodeFg = node.color.contrastOnColor()
                     if (isConnected) {
-                      Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+                      Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = nodeFg, modifier = Modifier.size(22.dp))
                     } else {
                       Text(
                         text = node.code,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White,
+                        color = nodeFg,
                       )
                     }
                   }

@@ -87,16 +87,16 @@ enum class MapMissionDifficulty(
   val label: String,
   val markerColor: Color,
 ) {
-  NORMAL("Normal", Color(0xFF34D399)),
-  TACTICAL("Táctica", Color(0xFF38BDF8)),
-  HIGH_DIFFICULTY("Alta Dificultad", Color(0xFFF43F5E)),
+  NORMAL("Normal", Color(0xFFBDBDBD)),
+  TACTICAL("Táctica", Color(0xFFE5E5E5)),
+  HIGH_DIFFICULTY("Alta Dificultad", Color(0xFFFFFFFF)),
 }
 
 enum class MapLandmarkType(val label: String, val accentColor: Color) {
-  PARK("Parque", Color(0xFF22C55E)),
-  PLAZA("Plaza", Color(0xFF38BDF8)),
-  DISTRICT("Sector", Color(0xFFA78BFA)),
-  RIDGE("Mirador", Color(0xFFFBBF24)),
+  PARK("Parque", Color(0xFFBDBDBD)),
+  PLAZA("Plaza", Color(0xFFD4D4D4)),
+  DISTRICT("Sector", Color(0xFF8C8C8C)),
+  RIDGE("Mirador", Color(0xFFFFFFFF)),
 }
 
 /**

@@ -121,8 +121,8 @@ fun Veyra2TacticalCanvas(
   val gridColor = MaterialTheme.colorScheme.outlineVariant
   val fogColor = MaterialTheme.colorScheme.surfaceContainerLow
   val onSurfaceColor = MaterialTheme.colorScheme.onSurface
-  val routeColor = remember { Color(0xFFFB923C) } // Naranja táctico Veyra
-  val targetColor = remember { Color(0xFFF43F5E) }
+  val routeColor = remember { Color(0xFFD4D4D4) }
+  val targetColor = remember { Color(0xFFFFFFFF) }
 
   // Precalcular etiquetas fuera de DrawScope
   val preparedDrawnMissions = remember(uiState.drawnMissions, uiState.playerPosition) {

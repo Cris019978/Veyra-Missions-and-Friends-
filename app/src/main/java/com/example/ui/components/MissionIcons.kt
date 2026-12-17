@@ -95,16 +95,16 @@ object MissionIcons {
     primary: Color,
     tertiary: Color,
   ): Color = when {
-    mission.category == "puzzle" || mission.missionType == "puzzle" -> Color(0xFF5E35B1)
-    mission.missionType == "wires" -> Color(0xFF00897B)
-    mission.missionType == "memory" -> Color(0xFF3949AB)
+    mission.category == "puzzle" || mission.missionType == "puzzle" -> primary
+    mission.missionType == "wires" -> tertiary
+    mission.missionType == "memory" -> primary.copy(alpha = 0.85f)
     else -> when (mission.category) {
-      "eco" -> Color(0xFF1B8E6E)
+      "eco" -> primary
       "social" -> tertiary
-      "challenge" -> Color(0xFFD84315)
-      "fitness" -> Color(0xFFE67E22)
-      "creative" -> Color(0xFF8E44AD)
-      "puzzle" -> Color(0xFF5E35B1)
+      "challenge" -> primary.copy(alpha = 0.90f)
+      "fitness" -> tertiary.copy(alpha = 0.92f)
+      "creative" -> primary.copy(alpha = 0.80f)
+      "puzzle" -> primary
       else -> primary
     }
   }

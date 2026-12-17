@@ -532,7 +532,7 @@ private fun UnifiedRadarMapLayer(
   val gridColor = MaterialTheme.colorScheme.outlineVariant
   val blockColor = MaterialTheme.colorScheme.surfaceContainerHigh
   val labelTextColor = MaterialTheme.colorScheme.onSurface
-  val riverBaseColor = remember { Color(0xFF0EA5E9) }
+  val riverBaseColor = remember { Color(0xFF525252) }
 
   // OPT: Precalcular distancias relativas y cadenas formateadas fuera de DrawScope.
   val preparedMissions = remember(uiState.missions, uiState.playerPosition) {

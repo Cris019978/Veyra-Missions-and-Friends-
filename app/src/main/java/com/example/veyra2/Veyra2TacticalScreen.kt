@@ -343,7 +343,7 @@ private fun TopTacticalBar(
           imageVector = Icons.Rounded.Speed,
           contentDescription = "Tasa de refresco adaptativa",
           tint = when (uiState.refreshTier) {
-            AdaptiveRefreshTier.GESTURE_BOOST_120HZ -> Color(0xFFFB923C)
+            AdaptiveRefreshTier.GESTURE_BOOST_120HZ -> MaterialTheme.colorScheme.onSurface
             AdaptiveRefreshTier.ACTIVE_MOVEMENT_60HZ -> MaterialTheme.colorScheme.primary
             AdaptiveRefreshTier.IDLE_LOW_30HZ -> MaterialTheme.colorScheme.onSurfaceVariant
           },

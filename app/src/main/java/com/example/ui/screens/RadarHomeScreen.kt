@@ -1168,9 +1168,7 @@ private fun NearbyPlayerCard(
   val player = item.profile
   val primaryFallback = MaterialTheme.colorScheme.primary
   val dotColor = remember(player.avatarColorHex, primaryFallback) {
-    runCatching {
-      Color(android.graphics.Color.parseColor(player.avatarColorHex))
-    }.getOrElse { primaryFallback }
+    com.example.ui.theme.parseMonochromeColor(player.avatarColorHex, primaryFallback)
   }
 
   Card(
@@ -1432,7 +1430,7 @@ private fun MissionCard(
         Icon(
           imageVector = Icons.Rounded.VerifiedUser,
           contentDescription = null,
-          tint = Color(0xFF1B8E6E),
+          tint = MaterialTheme.colorScheme.primary,
           modifier = Modifier.size(14.dp),
         )
         Text(
@@ -1734,12 +1732,12 @@ private fun categoryIcon(key: String): ImageVector = when (key) {
 }
 
 private fun categoryColor(key: String, primary: Color, tertiary: Color): Color = when (key) {
-  "eco" -> Color(0xFF1B8E6E)
+  "eco" -> primary
   "social" -> tertiary
-  "challenge" -> Color(0xFFD84315)
-  "fitness" -> Color(0xFFE67E22)
-  "creative" -> Color(0xFF8E44AD)
-  "puzzle" -> Color(0xFF5E35B1)
+  "challenge" -> primary.copy(alpha = 0.88f)
+  "fitness" -> tertiary.copy(alpha = 0.90f)
+  "creative" -> primary.copy(alpha = 0.78f)
+  "puzzle" -> primary
   else -> primary
 }
 

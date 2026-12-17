@@ -13,25 +13,25 @@ enum class BleProximityZone(
 ) {
   INMEDIATO(
     label = "Inmediato",
-    accentHex = 0xFF34D399, // Verde esmeralda Veyra
+    accentHex = 0xFFFFFFFF, // Blanco puro alto contraste
     minRssiInclusive = -58f,
     estimatedRangeLabel = "< 2 m",
   ),
   CERCA(
     label = "Cerca",
-    accentHex = 0xFFFB923C, // Naranja táctico Veyra
+    accentHex = 0xFFD4D4D4, // Plata claro
     minRssiInclusive = -72f,
     estimatedRangeLabel = "2 – 7 m",
   ),
   EN_ALCANCE(
     label = "En alcance",
-    accentHex = 0xFF38BDF8, // Azul radar
+    accentHex = 0xFFA3A3A3, // Gris táctico
     minRssiInclusive = -88f,
     estimatedRangeLabel = "7 – 25 m",
   ),
   FUERA_DE_RANGO(
     label = "Fuera de rango",
-    accentHex = 0xFF94A3B8,
+    accentHex = 0xFF666666, // Gris oscuro
     minRssiInclusive = -125f,
     estimatedRangeLabel = "> 25 m",
   ),

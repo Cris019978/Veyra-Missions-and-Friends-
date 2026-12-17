@@ -12,8 +12,8 @@ import kotlinx.coroutines.flow.map
 private val Context.radarPrefsDataStore by preferencesDataStore(name = "veyra_theme_prefs")
 
 data class ThemePrefsSnapshot(
-  val themeMode: String = "system",
-  val paletteKey: String = "dynamic",
+  val themeMode: String = "dark",
+  val paletteKey: String = "monochrome",
   val radarStyle: String = "neon",
   val cornerStyle: String = "soft",
   val searchRadiusMeters: Long = 2000L,
@@ -48,8 +48,8 @@ class LocalThemePreferences(private val context: Context) {
     val rawCats = prefs[Keys.FAVORITE_CATEGORIES].orEmpty()
     val cats = rawCats.split(",").map { it.trim() }.filter { it.isNotEmpty() }
     ThemePrefsSnapshot(
-      themeMode = prefs[Keys.THEME_MODE] ?: "system",
-      paletteKey = prefs[Keys.PALETTE_KEY] ?: "dynamic",
+      themeMode = prefs[Keys.THEME_MODE] ?: "dark",
+      paletteKey = prefs[Keys.PALETTE_KEY] ?: "monochrome",
       radarStyle = prefs[Keys.RADAR_STYLE] ?: "neon",
       cornerStyle = prefs[Keys.CORNER_STYLE] ?: "soft",
       searchRadiusMeters = prefs[Keys.SEARCH_RADIUS] ?: 2000L,

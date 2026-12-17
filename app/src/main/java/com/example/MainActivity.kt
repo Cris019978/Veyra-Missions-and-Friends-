@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -56,6 +57,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -95,6 +97,7 @@ import com.example.ui.components.NearbyMissionPopupOverlay
 import com.example.ui.components.NotificationsSheet
 import com.example.ui.components.OnboardingQuestOverlay
 import com.example.ui.components.QueuedMissionPromptDialog
+import com.example.ui.components.VeyraSplashScreen
 import com.example.ui.screens.CustomizeStyleScreen
 import com.example.ui.screens.ProfileScreen
 import com.example.ui.screens.RadarHomeScreen
@@ -120,7 +123,10 @@ class MainActivity : ComponentActivity() {
     SafeRuntimeBootstrap.initOsmdroidSafely(applicationContext)
 
     super.onCreate(savedInstanceState)
-    enableEdgeToEdge()
+    enableEdgeToEdge(
+      statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+      navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+    )
     setContent {
       AppNavigation()
     }
@@ -139,6 +145,7 @@ fun AppNavigation() {
   val authSession by authManager.sessionFlow.collectAsStateWithLifecycle()
   val savedUsernames by authManager.savedUsernamesFlow.collectAsStateWithLifecycle()
 
+  var showSplash by rememberSaveable { mutableStateOf(true) }
   var registrationCelebrationKey by remember { mutableLongStateOf(0L) }
   var registrationCelebrationMsg by remember { mutableStateOf<String?>(null) }
   var registrationCelebrationTitle by remember { mutableStateOf("") }
@@ -255,6 +262,16 @@ fun AppNavigation() {
       onDismiss = { registrationCelebrationMsg = null },
       animationTier = localThemeSnapshot.animationTier,
     )
+
+    AnimatedVisibility(
+      visible = showSplash,
+      enter = EnterTransition.None,
+      exit = if (disableAuthTransition) ExitTransition.None else fadeOut(tween(260)),
+    ) {
+      VeyraSplashScreen(
+        onFinished = { showSplash = false },
+      )
+    }
   }
 }
 

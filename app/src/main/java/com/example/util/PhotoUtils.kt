@@ -106,14 +106,14 @@ object PhotoUtils {
         320f,
         200f,
         when {
-          isWires -> 0xFF0F2027.toInt()
-          isMemory -> 0xFF1A237E.toInt()
-          else -> 0xFF2B1055.toInt()
+          isWires -> 0xFF0D0D0D.toInt()
+          isMemory -> 0xFF141414.toInt()
+          else -> 0xFF1C1C1C.toInt()
         },
         when {
-          isWires -> 0xFF00897B.toInt()
-          isMemory -> 0xFF00ACC1.toInt()
-          else -> 0xFF753A88.toInt()
+          isWires -> 0xFF383838.toInt()
+          isMemory -> 0xFF404040.toInt()
+          else -> 0xFF4A4A4A.toInt()
         },
         android.graphics.Shader.TileMode.CLAMP,
       )
@@ -126,14 +126,14 @@ object PhotoUtils {
       strokeCap = android.graphics.Paint.Cap.ROUND
     }
     if (isWires) {
-      val colors = intArrayOf(0xFFEF4444.toInt(), 0xFF3B82F6.toInt(), 0xFF10B981.toInt(), 0xFFF59E0B.toInt())
+      val colors = intArrayOf(0xFFFFFFFF.toInt(), 0xFFD4D4D4.toInt(), 0xFFA3A3A3.toInt(), 0xFF737373.toInt())
       colors.forEachIndexed { idx, c ->
         linePaint.color = c
         val y = 42f + idx * 34f
         canvas.drawLine(46f, y, 274f, 42f + ((3 - idx) * 34f), linePaint)
       }
     } else if (isMemory) {
-      val nodeColors = intArrayOf(0xFFFF7043.toInt(), 0xFF29B6F6.toInt(), 0xFF66BB6A.toInt(), 0xFFAB47BC.toInt())
+      val nodeColors = intArrayOf(0xFFFFFFFF.toInt(), 0xFFD4D4D4.toInt(), 0xFFA3A3A3.toInt(), 0xFF737373.toInt())
       val nodePaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
       nodeColors.forEachIndexed { idx, c ->
         nodePaint.color = c

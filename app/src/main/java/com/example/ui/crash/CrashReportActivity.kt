@@ -44,17 +44,17 @@ class CrashReportActivity : ComponentActivity() {
     val isDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
       Configuration.UI_MODE_NIGHT_YES
 
-    val bgColor = if (isDark) Color.parseColor("#121316") else Color.parseColor("#F8F9FA")
-    val headerBg = if (isDark) Color.parseColor("#5C1919") else Color.parseColor("#FFDAD6")
-    val headerFg = if (isDark) Color.parseColor("#FFDAD6") else Color.parseColor("#410002")
-    val cardBg = if (isDark) Color.parseColor("#1E2025") else Color.parseColor("#FFFFFF")
-    val cardStroke = if (isDark) Color.parseColor("#3A3D45") else Color.parseColor("#DADCE0")
-    val textPrimary = if (isDark) Color.parseColor("#E3E5E8") else Color.parseColor("#1F1F1F")
-    val textSecondary = if (isDark) Color.parseColor("#AEB4BD") else Color.parseColor("#5F6368")
-    val primaryBtnBg = if (isDark) Color.parseColor("#6DD58C") else Color.parseColor("#006B5E")
-    val primaryBtnFg = if (isDark) Color.parseColor("#00382E") else Color.parseColor("#FFFFFF")
-    val secondaryBtnBg = if (isDark) Color.parseColor("#2B2F36") else Color.parseColor("#E8EEF2")
-    val secondaryBtnFg = if (isDark) Color.parseColor("#E3E5E8") else Color.parseColor("#1B312D")
+    val bgColor = if (isDark) Color.parseColor("#000000") else Color.parseColor("#FAFAFA")
+    val headerBg = if (isDark) Color.parseColor("#242424") else Color.parseColor("#E5E5E5")
+    val headerFg = if (isDark) Color.parseColor("#FFFFFF") else Color.parseColor("#0A0A0A")
+    val cardBg = if (isDark) Color.parseColor("#141414") else Color.parseColor("#FFFFFF")
+    val cardStroke = if (isDark) Color.parseColor("#333333") else Color.parseColor("#D4D4D4")
+    val textPrimary = if (isDark) Color.parseColor("#F5F5F5") else Color.parseColor("#111111")
+    val textSecondary = if (isDark) Color.parseColor("#A3A3A3") else Color.parseColor("#525252")
+    val primaryBtnBg = if (isDark) Color.parseColor("#FFFFFF") else Color.parseColor("#111111")
+    val primaryBtnFg = if (isDark) Color.parseColor("#000000") else Color.parseColor("#FFFFFF")
+    val secondaryBtnBg = if (isDark) Color.parseColor("#262626") else Color.parseColor("#E5E5E5")
+    val secondaryBtnFg = if (isDark) Color.parseColor("#F5F5F5") else Color.parseColor("#111111")
 
     fun dp(value: Int): Int = TypedValue.applyDimension(
       TypedValue.COMPLEX_UNIT_DIP,

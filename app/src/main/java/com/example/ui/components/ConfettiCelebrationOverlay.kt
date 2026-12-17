@@ -47,13 +47,13 @@ private data class ConfettiParticle(
 )
 
 private val CONFETTI_COLORS = listOf(
-  Color(0xFF00E5C3), // Veyra Teal
-  Color(0xFF10B981), // Emerald
-  Color(0xFFFBBF24), // Gold
-  Color(0xFFF59E0B), // Amber
-  Color(0xFFF43F5E), // Coral
-  Color(0xFF38BDF8), // Sky
-  Color(0xFFA78BFA), // Violet
+  Color(0xFFFFFFFF),
+  Color(0xFFE5E5E5),
+  Color(0xFFD4D4D4),
+  Color(0xFFA3A3A3),
+  Color(0xFF737373),
+  Color(0xFF4A4A4A),
+  Color(0xFFF5F5F5),
 )
 
 @Composable

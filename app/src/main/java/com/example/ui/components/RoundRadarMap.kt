@@ -405,9 +405,10 @@ fun RoundRadarMap(
       }
       val angleRad = Math.toRadians((bearing - 90f).toDouble())
       val factor = 0.80f * normalizedDist
-      val dotColor = runCatching {
-        Color(android.graphics.Color.parseColor(playerItem.profile.avatarColorHex))
-      }.getOrElse { primaryColor }
+      val dotColor = com.example.ui.theme.parseMonochromeColor(
+        playerItem.profile.avatarColorHex,
+        primaryColor,
+      )
       PlottedPlayerSpec(
         item = playerItem,
         unitX = (factor * cos(angleRad)).toFloat(),
@@ -645,6 +646,11 @@ fun RoundRadarMap(
               OsmSafePlaceFinder.configureOsmdroid(ctx)
               MapView(ctx).apply {
                 setTileSource(TileSourceFactory.MAPNIK)
+                overlayManager.tilesOverlay.setColorFilter(
+                  android.graphics.ColorMatrixColorFilter(
+                    android.graphics.ColorMatrix().apply { setSaturation(0f) },
+                  ),
+                )
                 setMultiTouchControls(false)
                 zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
                 isTilesScaledToDpi = true

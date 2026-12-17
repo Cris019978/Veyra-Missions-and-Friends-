@@ -75,6 +75,8 @@ import com.example.ui.theme.CornerStyleOption
 import com.example.ui.theme.PaletteOption
 import com.example.ui.theme.RadarStyleOption
 import com.example.ui.theme.ThemeModeOption
+import com.example.ui.theme.contrastOnColor
+import com.example.ui.theme.parseMonochromeColor
 import com.example.ui.viewmodel.RadarQuestUiState
 import com.example.util.PhotoUtils
 
@@ -98,7 +100,7 @@ fun CustomizeStyleScreen(
   var callsign by remember(profile?.callsign) { mutableStateOf(profile?.callsign ?: "Explorador") }
   var statusMsg by remember(profile?.statusMessage) { mutableStateOf(profile?.statusMessage ?: "Listo para misiones") }
   var seekingHelp by remember(profile?.seekingHelp) { mutableStateOf(profile?.seekingHelp ?: false) }
-  var auraHex by remember(profile?.avatarColorHex) { mutableStateOf(profile?.avatarColorHex ?: "#00BFA5") }
+  var auraHex by remember(profile?.avatarColorHex) { mutableStateOf(profile?.avatarColorHex ?: "#FFFFFF") }
   var showSignOutConfirmDialog by remember { mutableStateOf(false) }
 
   LaunchedEffect(profile?.userId) {
@@ -111,14 +113,13 @@ fun CustomizeStyleScreen(
   }
 
   val palettePreviewColors = mapOf(
-    "dynamic" to MaterialTheme.colorScheme.primary,
-    "emerald" to Color(0xFF006B5E),
-    "coral" to Color(0xFFB83A24),
-    "indigo" to Color(0xFF4656C4),
-    "amber" to Color(0xFF8B5000),
+    "monochrome" to Color(0xFFFFFFFF),
+    "graphite" to Color(0xFFBDBDBD),
+    "silver" to Color(0xFF8C8C8C),
+    "ash" to Color(0xFF525252),
   )
 
-  val auraOptions = listOf("#00BFA5", "#FF6B4A", "#5C6BC0", "#FFA726", "#EC407A", "#26C6DA")
+  val auraOptions = listOf("#FFFFFF", "#E0E0E0", "#B8B8B8", "#8C8C8C", "#595959", "#303030")
 
   Box(
     modifier = modifier.fillMaxSize(),
@@ -168,9 +169,9 @@ fun CustomizeStyleScreen(
             )
           }
           Column {
-            Text("Material You y Rendimiento", style = MaterialTheme.typography.headlineMedium)
+            Text("Estilo Monocromático y Rendimiento", style = MaterialTheme.typography.headlineMedium)
             Text(
-              "Colores dinámicos, navegación por gestos, animaciones y avisos",
+              "Tonos blancos, negros y grises, gestos, animaciones y avisos",
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -204,10 +205,10 @@ fun CustomizeStyleScreen(
               }
             }
 
-            Text("Paleta Material You", style = MaterialTheme.typography.titleMedium)
+            Text("Paleta Monocromática", style = MaterialTheme.typography.titleMedium)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
               items(PaletteOption.entries, key = { it.key }, contentType = { "palette_swatch" }) { opt ->
-                val selected = settings.paletteKey == opt.key
+                val selected = PaletteOption.fromKey(settings.paletteKey) == opt
                 val swatchColor = palettePreviewColors[opt.key] ?: MaterialTheme.colorScheme.primary
                 Column(
                   horizontalAlignment = Alignment.CenterHorizontally,
@@ -225,14 +226,22 @@ fun CustomizeStyleScreen(
                       .clip(CircleShape)
                       .background(swatchColor)
                       .border(
-                        width = if (selected) 3.dp else 0.dp,
-                        color = if (selected) MaterialTheme.colorScheme.onSurface else Color.Transparent,
+                        width = if (selected) 3.dp else 1.dp,
+                        color = if (selected) {
+                          MaterialTheme.colorScheme.onSurface
+                        } else {
+                          MaterialTheme.colorScheme.outlineVariant
+                        },
                         shape = CircleShape,
                       ),
                     contentAlignment = Alignment.Center,
                   ) {
                     if (selected) {
-                      Icon(Icons.Rounded.Check, contentDescription = null, tint = Color.White)
+                      Icon(
+                        imageVector = Icons.Rounded.Check,
+                        contentDescription = null,
+                        tint = swatchColor.contrastOnColor(),
+                      )
                     }
                   }
                   Spacer(modifier = Modifier.height(4.dp))
@@ -498,25 +507,36 @@ fun CustomizeStyleScreen(
               modifier = Modifier.fillMaxWidth(),
             )
 
-            Text("Color de tu aura en el radar", style = MaterialTheme.typography.labelLarge)
+            Text("Tono de tu aura en el radar", style = MaterialTheme.typography.labelLarge)
+            val fallbackAura = MaterialTheme.colorScheme.primary
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
               auraOptions.forEach { hex ->
-                val color = remember(hex) { Color(android.graphics.Color.parseColor(hex)) }
+                val color = remember(hex) { parseMonochromeColor(hex, fallbackAura) }
+                val isSelected = auraHex.equals(hex, ignoreCase = true)
                 Box(
                   modifier = Modifier
                     .size(40.dp)
                     .clip(CircleShape)
                     .background(color)
                     .border(
-                      width = if (auraHex == hex) 3.dp else 0.dp,
-                      color = if (auraHex == hex) MaterialTheme.colorScheme.onSurface else Color.Transparent,
+                      width = if (isSelected) 3.dp else 1.dp,
+                      color = if (isSelected) {
+                        MaterialTheme.colorScheme.onSurface
+                      } else {
+                        MaterialTheme.colorScheme.outlineVariant
+                      },
                       shape = CircleShape,
                     )
                     .clickable { auraHex = hex },
                   contentAlignment = Alignment.Center,
                 ) {
-                  if (auraHex == hex) {
-                    Icon(Icons.Rounded.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                  if (isSelected) {
+                    Icon(
+                      imageVector = Icons.Rounded.Check,
+                      contentDescription = null,
+                      tint = color.contrastOnColor(),
+                      modifier = Modifier.size(18.dp),
+                    )
                   }
                 }
               }

@@ -51,9 +51,10 @@ fun PlayerActionSheet(
   onSendPulse: () -> Unit,
 ) {
   val player = playerItem.profile
-  val dotColor = runCatching {
-    Color(android.graphics.Color.parseColor(player.avatarColorHex))
-  }.getOrElse { MaterialTheme.colorScheme.primary }
+  val dotColor = com.example.ui.theme.parseMonochromeColor(
+    player.avatarColorHex,
+    MaterialTheme.colorScheme.primary,
+  )
 
   ModalBottomSheet(onDismissRequest = onDismiss) {
     Column(
@@ -77,7 +78,9 @@ fun PlayerActionSheet(
           Icon(
             imageVector = if (player.seekingHelp) Icons.Rounded.VolunteerActivism else Icons.Rounded.Person,
             contentDescription = player.callsign,
-            tint = Color.White,
+            tint = dotColor.let {
+              if ((0.299f * it.red + 0.587f * it.green + 0.114f * it.blue) > 0.55f) Color.Black else Color.White
+            },
             modifier = Modifier.size(30.dp),
           )
         }

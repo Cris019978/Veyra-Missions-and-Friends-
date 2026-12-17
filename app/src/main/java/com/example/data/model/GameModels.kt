@@ -9,8 +9,8 @@ import com.google.firebase.firestore.ServerTimestamp
 data class UserSettings(
   @DocumentId val id: String = "",
   val userId: String = "",
-  val themeMode: String = "system", // system, light, dark
-  val paletteKey: String = "dynamic", // dynamic, emerald, coral, indigo, amber
+  val themeMode: String = "dark", // system, light, dark
+  val paletteKey: String = "monochrome", // monochrome, graphite, silver, ash
   val radarStyle: String = "neon", // classic, neon, compass
   val cornerStyle: String = "soft", // soft, pill, crisp
   val searchRadiusMeters: Long = 2000L,
@@ -53,7 +53,7 @@ data class PlayerProfile(
   val username: String = "",
   val callsign: String = "",
   val avatarIcon: String = "explore",
-  val avatarColorHex: String = "#00BFA5",
+  val avatarColorHex: String = "#FFFFFF",
   val avatarPhotoBase64: String = "",
   val bannerPhotoBase64: String = "",
   val bannerPreset: String = "topo",

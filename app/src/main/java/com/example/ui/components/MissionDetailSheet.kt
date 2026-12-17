@@ -234,7 +234,7 @@ fun MissionDetailSheet(
           Icon(
             imageVector = Icons.Rounded.VerifiedUser,
             contentDescription = "Zona pública segura",
-            tint = Color(0xFF1B8E6E),
+            tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(22.dp),
           )
           Column(modifier = Modifier.weight(1f)) {

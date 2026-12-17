@@ -66,6 +66,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -82,6 +84,8 @@ import com.example.roulette.RouletteCatalogDefaults
 import com.example.ui.components.RoleTitleBadge
 import com.example.ui.components.RouletteSpecialTitleBadge
 import com.example.ui.theme.PaletteOption
+import com.example.ui.theme.contrastOnColor
+import com.example.ui.theme.parseMonochromeColor
 import com.example.ui.viewmodel.RadarQuestUiState
 import com.example.util.PhotoUtils
 
@@ -114,7 +118,7 @@ fun ProfileScreen(
   var statusMsg by remember(profile?.statusMessage) { mutableStateOf(profile?.statusMessage ?: "Listo para misiones") }
   var seekingHelp by remember(profile?.seekingHelp) { mutableStateOf(profile?.seekingHelp ?: false) }
   var avatarIcon by remember(profile?.avatarIcon) { mutableStateOf(profile?.avatarIcon ?: "explore") }
-  var auraHex by remember(profile?.avatarColorHex) { mutableStateOf(profile?.avatarColorHex ?: "#00BFA5") }
+  var auraHex by remember(profile?.avatarColorHex) { mutableStateOf(profile?.avatarColorHex ?: "#FFFFFF") }
   var avatarPhotoBase64 by remember(profile?.avatarPhotoBase64) { mutableStateOf(profile?.avatarPhotoBase64 ?: "") }
   var bannerPhotoBase64 by remember(profile?.bannerPhotoBase64) { mutableStateOf(profile?.bannerPhotoBase64 ?: "") }
   var bannerPreset by remember(profile?.bannerPreset) { mutableStateOf(profile?.bannerPreset ?: "topo") }
@@ -156,9 +160,7 @@ fun ProfileScreen(
 
   val fallbackPrimary = MaterialTheme.colorScheme.primary
   val auraColor = remember(auraHex, fallbackPrimary) {
-    runCatching {
-      Color(android.graphics.Color.parseColor(auraHex))
-    }.getOrElse { fallbackPrimary }
+    parseMonochromeColor(auraHex, fallbackPrimary)
   }
 
   val avatarBitmap = remember(avatarPhotoBase64) {
@@ -168,7 +170,7 @@ fun ProfileScreen(
     PhotoUtils.decodeBase64Thumbnail(bannerPhotoBase64)?.asImageBitmap()
   }
 
-  val auraOptions = listOf("#00BFA5", "#FF6B4A", "#5C6BC0", "#FFA726", "#EC407A", "#26C6DA")
+  val auraOptions = listOf("#FFFFFF", "#E0E0E0", "#B8B8B8", "#8C8C8C", "#595959", "#303030")
   val iconOptions: List<Pair<String, ImageVector>> = listOf(
     "explore" to Icons.Rounded.Explore,
     "bolt" to Icons.Rounded.Bolt,
@@ -272,10 +274,14 @@ fun ProfileScreen(
                     )
                   }
                   else -> {
+                    val monoFilter = remember {
+                      ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+                    }
                     Image(
                       painter = painterResource(id = R.drawable.img_profile_banner),
                       contentDescription = "Banner de perfil",
                       contentScale = ContentScale.Crop,
+                      colorFilter = monoFilter,
                       modifier = Modifier.fillMaxSize(),
                     )
                   }
@@ -670,9 +676,9 @@ fun ProfileScreen(
             val presets = remember {
               listOf(
                 "topo" to "Topográfico",
-                "sunset" to "Atardecer You",
-                "cosmos" to "Cósmico",
-                "emerald" to "Esmeralda",
+                "sunset" to "Bruma",
+                "cosmos" to "Obsidiana",
+                "emerald" to "Grafito",
               )
             }
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -738,25 +744,34 @@ fun ProfileScreen(
               }
             }
 
-            Text("Aura Material You", style = MaterialTheme.typography.titleSmall)
+            Text("Aura monocromática", style = MaterialTheme.typography.titleSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
               auraOptions.forEach { hex ->
-                val color = remember(hex) { Color(android.graphics.Color.parseColor(hex)) }
+                val color = remember(hex) { parseMonochromeColor(hex, fallbackPrimary) }
                 Box(
                   modifier = Modifier
                     .size(38.dp)
                     .clip(CircleShape)
                     .background(color)
                     .border(
-                      width = if (auraHex == hex) 3.dp else 0.dp,
-                      color = if (auraHex == hex) MaterialTheme.colorScheme.onSurface else Color.Transparent,
+                      width = if (auraHex.equals(hex, ignoreCase = true)) 3.dp else 1.dp,
+                      color = if (auraHex.equals(hex, ignoreCase = true)) {
+                        MaterialTheme.colorScheme.onSurface
+                      } else {
+                        MaterialTheme.colorScheme.outlineVariant
+                      },
                       shape = CircleShape,
                     )
                     .clickable { auraHex = hex },
                   contentAlignment = Alignment.Center,
                 ) {
-                  if (auraHex == hex) {
-                    Icon(Icons.Rounded.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                  if (auraHex.equals(hex, ignoreCase = true)) {
+                    Icon(
+                      imageVector = Icons.Rounded.Check,
+                      contentDescription = null,
+                      tint = color.contrastOnColor(),
+                      modifier = Modifier.size(16.dp),
+                    )
                   }
                 }
               }
@@ -822,7 +837,7 @@ fun ProfileScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
               ) {
                 Icon(Icons.Rounded.Palette, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Text("Personalización Material You", style = MaterialTheme.typography.titleMedium)
+                Text("Estilo monocromático", style = MaterialTheme.typography.titleMedium)
               }
               FilledTonalButton(
                 onClick = onOpenStyleCustomization,

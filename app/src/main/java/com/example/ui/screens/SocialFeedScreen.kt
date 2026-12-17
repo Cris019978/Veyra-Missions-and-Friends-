@@ -984,11 +984,9 @@ private fun SocialFeedPostCard(
     if (raw.isNotBlank()) PhotoUtils.decodeBase64Thumbnail(raw)?.asImageBitmap() else null
   }
   val primaryFallback = MaterialTheme.colorScheme.primary
-  val auraHex = authorProfile?.avatarColorHex ?: "#00BFA5"
+  val auraHex = authorProfile?.avatarColorHex ?: "#FFFFFF"
   val auraColor = remember(auraHex, primaryFallback) {
-    runCatching {
-      Color(android.graphics.Color.parseColor(auraHex))
-    }.getOrElse { primaryFallback }
+    com.example.ui.theme.parseMonochromeColor(auraHex, primaryFallback)
   }
   val cat = remember(comp.category) { MissionCategory.fromKey(comp.category) }
 

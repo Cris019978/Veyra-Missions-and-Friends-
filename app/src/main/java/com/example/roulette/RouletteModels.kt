@@ -13,12 +13,12 @@ enum class RouletteRarity(
   val accentColor: Color,
   val badgeBgColor: Color,
 ) {
-  COMMON("Común", Color(0xFF94A3B8), Color(0xFF1E293B)),
-  UNCOMMON("Poco Común", Color(0xFF34D399), Color(0xFF0A2E23)),
-  RARE("Raro", Color(0xFF38BDF8), Color(0xFF0C273D)),
-  EPIC("Épico", Color(0xFFA78BFA), Color(0xFF231842)),
-  LEGENDARY("Legendario", Color(0xFFFBBF24), Color(0xFF332308)),
-  MYTHIC("Mítico", Color(0xFFF43F5E), Color(0xFF3B101D)),
+  COMMON("Común", Color(0xFF9E9E9E), Color(0xFF181818)),
+  UNCOMMON("Poco Común", Color(0xFFBDBDBD), Color(0xFF1E1E1E)),
+  RARE("Raro", Color(0xFFD4D4D4), Color(0xFF222222)),
+  EPIC("Épico", Color(0xFFE5E5E5), Color(0xFF262626)),
+  LEGENDARY("Legendario", Color(0xFFF5F5F5), Color(0xFF2B2B2B)),
+  MYTHIC("Mítico", Color(0xFFFFFFFF), Color(0xFF333333)),
 }
 
 enum class RoulettePrizeCategory(val label: String) {
@@ -144,7 +144,7 @@ object RouletteCatalogDefaults {
       title = "Oráculo de Veyra",
       shortLabel = "Oráculo",
       rarity = RouletteRarity.EPIC,
-      accentColor = Color(0xFFA78BFA),
+      accentColor = Color(0xFFE5E5E5),
       duplicateXpCompensation = 200L,
     ),
     RouletteTitleVariant(
@@ -152,7 +152,7 @@ object RouletteCatalogDefaults {
       title = "Señor del Azar",
       shortLabel = "Azar",
       rarity = RouletteRarity.LEGENDARY,
-      accentColor = Color(0xFFFBBF24),
+      accentColor = Color(0xFFF5F5F5),
       duplicateXpCompensation = 300L,
     ),
     RouletteTitleVariant(
@@ -160,7 +160,7 @@ object RouletteCatalogDefaults {
       title = "Rastreador Estelar",
       shortLabel = "Estelar",
       rarity = RouletteRarity.EPIC,
-      accentColor = Color(0xFF38BDF8),
+      accentColor = Color(0xFFD4D4D4),
       duplicateXpCompensation = 200L,
     ),
     RouletteTitleVariant(
@@ -168,7 +168,7 @@ object RouletteCatalogDefaults {
       title = "Caminante del Pulso",
       shortLabel = "Pulso",
       rarity = RouletteRarity.EPIC,
-      accentColor = Color(0xFF34D399),
+      accentColor = Color(0xFFE0E0E0),
       duplicateXpCompensation = 200L,
     ),
     RouletteTitleVariant(
@@ -176,7 +176,7 @@ object RouletteCatalogDefaults {
       title = "Cifra Neón",
       shortLabel = "Neón",
       rarity = RouletteRarity.LEGENDARY,
-      accentColor = Color(0xFFF472B6),
+      accentColor = Color(0xFFF2F2F2),
       duplicateXpCompensation = 300L,
     ),
     RouletteTitleVariant(
@@ -184,7 +184,7 @@ object RouletteCatalogDefaults {
       title = "Brújula Abisal",
       shortLabel = "Abisal",
       rarity = RouletteRarity.EPIC,
-      accentColor = Color(0xFF60A5FA),
+      accentColor = Color(0xFFCFCFCF),
       duplicateXpCompensation = 200L,
     ),
     RouletteTitleVariant(
@@ -192,7 +192,7 @@ object RouletteCatalogDefaults {
       title = "Guardián Solar",
       shortLabel = "Solar",
       rarity = RouletteRarity.LEGENDARY,
-      accentColor = Color(0xFFFB923C),
+      accentColor = Color(0xFFEDEDED),
       duplicateXpCompensation = 300L,
     ),
     RouletteTitleVariant(
@@ -200,7 +200,7 @@ object RouletteCatalogDefaults {
       title = "Corredor de Cronos",
       shortLabel = "Cronos",
       rarity = RouletteRarity.EPIC,
-      accentColor = Color(0xFF2DD4BF),
+      accentColor = Color(0xFFDCDCDC),
       duplicateXpCompensation = 200L,
     ),
     RouletteTitleVariant(
@@ -208,7 +208,7 @@ object RouletteCatalogDefaults {
       title = "Sabio del Eclipse",
       shortLabel = "Eclipse",
       rarity = RouletteRarity.LEGENDARY,
-      accentColor = Color(0xFFC084FC),
+      accentColor = Color(0xFFF7F7F7),
       duplicateXpCompensation = 300L,
     ),
     RouletteTitleVariant(
@@ -216,7 +216,7 @@ object RouletteCatalogDefaults {
       title = "As del Destino",
       shortLabel = "Destino",
       rarity = RouletteRarity.MYTHIC,
-      accentColor = Color(0xFFF43F5E),
+      accentColor = Color(0xFFFFFFFF),
       duplicateXpCompensation = 350L,
     ),
   )

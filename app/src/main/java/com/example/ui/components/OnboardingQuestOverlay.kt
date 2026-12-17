@@ -76,6 +76,7 @@ import androidx.compose.ui.unit.dp
 import com.example.data.model.MissionCategory
 import com.example.data.model.UserSettings
 import com.example.ui.theme.PaletteOption
+import com.example.ui.theme.contrastOnColor
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -108,7 +109,7 @@ fun OnboardingQuestOverlay(
     mutableStateOf(initialSettings.privacyComfort.ifBlank { "radius" })
   }
   var paletteKey by remember(initialSettings.paletteKey) {
-    mutableStateOf(initialSettings.paletteKey.ifBlank { "dynamic" })
+    mutableStateOf(PaletteOption.fromKey(initialSettings.paletteKey).key)
   }
 
   BackHandler(enabled = step > 0) {
@@ -356,12 +357,12 @@ fun OnboardingQuestOverlay(
             else -> {
               Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                  text = "3. Comodidad en radar y Material You",
+                  text = "3. Comodidad en radar y estilo",
                   style = MaterialTheme.typography.titleLarge,
                   fontWeight = FontWeight.Bold,
                 )
                 Text(
-                  text = "Define cómo prefieres aparecer en el mapa y elige tu paleta inicial.",
+                  text = "Define cómo prefieres aparecer en el mapa y elige tu tono monocromático.",
                   style = MaterialTheme.typography.bodyMedium,
                   color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -384,22 +385,22 @@ fun OnboardingQuestOverlay(
 
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                  text = "Tu color Material You inicial",
+                  text = "Tu tono monocromático inicial",
                   style = MaterialTheme.typography.titleMedium,
                 )
                 val swatches = mapOf(
-                  "dynamic" to MaterialTheme.colorScheme.primary,
-                  "emerald" to Color(0xFF006B5E),
-                  "coral" to Color(0xFFB83A24),
-                  "indigo" to Color(0xFF4656C4),
-                  "amber" to Color(0xFF8B5000),
+                  "monochrome" to Color(0xFFFFFFFF),
+                  "graphite" to Color(0xFFBDBDBD),
+                  "silver" to Color(0xFF8C8C8C),
+                  "ash" to Color(0xFF525252),
                 )
                 Row(
                   modifier = Modifier.fillMaxWidth(),
                   horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                   PaletteOption.entries.forEach { opt ->
-                    val isSel = paletteKey == opt.key
+                    val isSel = PaletteOption.fromKey(paletteKey) == opt
+                    val swatchColor = swatches[opt.key] ?: MaterialTheme.colorScheme.primary
                     Column(
                       horizontalAlignment = Alignment.CenterHorizontally,
                       modifier = Modifier
@@ -414,16 +415,24 @@ fun OnboardingQuestOverlay(
                         modifier = Modifier
                           .size(46.dp)
                           .clip(CircleShape)
-                          .background(swatches[opt.key] ?: MaterialTheme.colorScheme.primary)
+                          .background(swatchColor)
                           .border(
-                            width = if (isSel) 3.dp else 0.dp,
-                            color = if (isSel) MaterialTheme.colorScheme.onSurface else Color.Transparent,
+                            width = if (isSel) 3.dp else 1.dp,
+                            color = if (isSel) {
+                              MaterialTheme.colorScheme.onSurface
+                            } else {
+                              MaterialTheme.colorScheme.outlineVariant
+                            },
                             shape = CircleShape,
                           ),
                         contentAlignment = Alignment.Center,
                       ) {
                         if (isSel) {
-                          Icon(Icons.Rounded.Check, contentDescription = null, tint = Color.White)
+                          Icon(
+                            imageVector = Icons.Rounded.Check,
+                            contentDescription = null,
+                            tint = swatchColor.contrastOnColor(),
+                          )
                         }
                       }
                       Spacer(modifier = Modifier.height(4.dp))

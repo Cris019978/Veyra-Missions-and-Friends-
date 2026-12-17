@@ -108,14 +108,14 @@ fun TilePuzzleGameDialog(
 
   val tilePalette = remember {
     listOf(
-      Color(0xFF5E35B1),
-      Color(0xFF3949AB),
-      Color(0xFF1E88E5),
-      Color(0xFF00897B),
-      Color(0xFF43A047),
-      Color(0xFFFB8C00),
-      Color(0xFFE53935),
-      Color(0xFF8E24AA),
+      Color(0xFF212121),
+      Color(0xFF2B2B2B),
+      Color(0xFF363636),
+      Color(0xFF404040),
+      Color(0xFF4A4A4A),
+      Color(0xFF545454),
+      Color(0xFF5E5E5E),
+      Color(0xFF686868),
     )
   }
 
@@ -150,13 +150,13 @@ fun TilePuzzleGameDialog(
               modifier = Modifier
                 .size(40.dp)
                 .clip(CircleShape)
-                .background(Color(0xFF5E35B1).copy(alpha = 0.16f)),
+                .background(MaterialTheme.colorScheme.primaryContainer),
               contentAlignment = Alignment.Center,
             ) {
               Icon(
                 imageVector = Icons.Rounded.Extension,
                 contentDescription = null,
-                tint = Color(0xFF5E35B1),
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
               )
             }
             Column {

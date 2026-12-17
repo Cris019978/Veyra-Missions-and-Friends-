@@ -67,7 +67,7 @@ class LocalAccountStore(private val context: Context) {
         username = prefs[Keys.USERNAME].orEmpty(),
         callsign = prefs[Keys.CALLSIGN].orEmpty().ifBlank { "Explorador" },
         avatarIcon = prefs[Keys.AVATAR_ICON].orEmpty().ifBlank { "explore" },
-        avatarColorHex = prefs[Keys.AVATAR_COLOR_HEX].orEmpty().ifBlank { "#00BFA5" },
+        avatarColorHex = prefs[Keys.AVATAR_COLOR_HEX].orEmpty().ifBlank { "#FFFFFF" },
         avatarPhotoBase64 = prefs[Keys.AVATAR_PHOTO_BASE64].orEmpty(),
         bannerPhotoBase64 = prefs[Keys.BANNER_PHOTO_BASE64].orEmpty(),
         bannerPreset = prefs[Keys.BANNER_PRESET].orEmpty().ifBlank { "topo" },
@@ -158,7 +158,7 @@ class LocalAccountStore(private val context: Context) {
       prefs[Keys.USERNAME] = profile.username
       prefs[Keys.CALLSIGN] = profile.callsign.ifBlank { "Explorador" }
       prefs[Keys.AVATAR_ICON] = profile.avatarIcon.ifBlank { "explore" }
-      prefs[Keys.AVATAR_COLOR_HEX] = profile.avatarColorHex.ifBlank { "#00BFA5" }
+      prefs[Keys.AVATAR_COLOR_HEX] = profile.avatarColorHex.ifBlank { "#FFFFFF" }
       prefs[Keys.AVATAR_PHOTO_BASE64] = profile.avatarPhotoBase64.take(80000)
       prefs[Keys.BANNER_PHOTO_BASE64] = profile.bannerPhotoBase64.take(80000)
       prefs[Keys.BANNER_PRESET] = profile.bannerPreset.ifBlank { "topo" }

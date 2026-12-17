@@ -81,9 +81,9 @@ enum class Veyra2MissionDifficulty(
   val markerColor: Color,
   val minDrawReveal: Float,
 ) {
-  NORMAL("Normal", Color(0xFF34D399), 0f),
-  TACTICAL("Táctica", Color(0xFF38BDF8), 0.25f),
-  HIGH_DIFFICULTY("Alta Dificultad", Color(0xFFF97316), 0.65f),
+  NORMAL("Normal", Color(0xFFBDBDBD), 0f),
+  TACTICAL("Táctica", Color(0xFFE5E5E5), 0.25f),
+  HIGH_DIFFICULTY("Alta Dificultad", Color(0xFFFFFFFF), 0.65f),
 }
 
 /**
