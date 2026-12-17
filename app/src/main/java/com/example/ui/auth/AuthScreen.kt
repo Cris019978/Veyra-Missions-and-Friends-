@@ -114,14 +114,14 @@ import com.example.ui.components.RoleTitleBadge
 import kotlinx.coroutines.delay
 
 private val DarkObsidian = Color(0xFF000000)
-private val DarkCardSurface = Color(0xFF101010)
-private val DarkCardBorder = Color(0xFF2B2B2B)
-private val DarkInputFill = Color(0xFF090909)
+private val DarkCardSurface = Color(0xFF090909)
+private val DarkCardBorder = Color(0xFF202020)
+private val DarkInputFill = Color(0xFF040404)
 private val VeyraTeal = Color(0xFFFFFFFF)
 private val VeyraTealContent = Color(0xFF000000)
 private val VeyraTextPrimary = Color(0xFFF5F5F5)
-private val VeyraTextSecondary = Color(0xFFA3A3A3)
-private val VeyraErrorBg = Color(0xFF1F1F1F)
+private val VeyraTextSecondary = Color(0xFF9E9E9E)
+private val VeyraErrorBg = Color(0xFF141414)
 private val VeyraErrorText = Color(0xFFE5E5E5)
 
 private val TriforceGold = Color(0xFFD4D4D4)

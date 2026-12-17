@@ -52,6 +52,7 @@ import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ui.theme.contrastOnColor
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.hypot
@@ -425,7 +426,7 @@ fun Veyra2TacticalCanvas(
           center = Offset(mx, my),
         )
         drawCircle(
-          color = if (m.isClaimed) Color.Black.copy(alpha = 0.55f) else Color.White,
+          color = if (m.isClaimed) Color.Black.copy(alpha = 0.55f) else markerTint.contrastOnColor(),
           radius = baseRadius * 0.42f,
           center = Offset(mx, my),
         )
@@ -477,7 +478,7 @@ fun Veyra2TacticalCanvas(
     rotate(degrees = uiState.playerHeadingDeg, pivot = playerScreen) {
       drawPath(path = playerConePath, color = primaryColor.copy(alpha = 0.55f))
     }
-    drawCircle(color = Color.White, radius = 9.5.dp.toPx(), center = playerScreen)
+    drawCircle(color = primaryColor.contrastOnColor(), radius = 9.5.dp.toPx(), center = playerScreen)
     drawCircle(
       color = primaryColor,
       radius = 6.5.dp.toPx(),
@@ -539,7 +540,7 @@ fun Veyra2TacticalCanvas(
       )
       // Punto central de precisión
       drawCircle(color = reticleColor, radius = innerCircleR, center = center)
-      drawCircle(color = Color.White, radius = innerCircleR * 0.45f, center = center)
+      drawCircle(color = reticleColor.contrastOnColor(), radius = innerCircleR * 0.45f, center = center)
     }
   }
 }

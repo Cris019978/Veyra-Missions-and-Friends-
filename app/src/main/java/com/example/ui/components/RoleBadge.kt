@@ -52,39 +52,39 @@ fun RoleTitleBadge(
   val borderColor: Color
   val icon = when (normalizedRole) {
     LocalAuthManager.ROLE_CREATOR -> {
-      containerColor = Color(0xFF262626)
+      containerColor = Color(0xFF181818)
       contentColor = Color(0xFFFFFFFF)
-      borderColor = Color(0xFFE5E5E5).copy(alpha = 0.65f)
+      borderColor = Color(0xFFE5E5E5).copy(alpha = 0.55f)
       Icons.Rounded.AutoAwesome
     }
     LocalAuthManager.ROLE_PALMGYM -> {
-      containerColor = Color(0xFF1E1E1E)
+      containerColor = Color(0xFF141414)
       contentColor = Color(0xFFE5E5E5)
-      borderColor = Color(0xFFC4C4C4).copy(alpha = 0.6f)
+      borderColor = Color(0xFFC4C4C4).copy(alpha = 0.50f)
       Icons.Rounded.FitnessCenter
     }
     LocalAuthManager.ROLE_CURIOUS_EXPLORER -> {
-      containerColor = Color(0xFF212121)
+      containerColor = Color(0xFF161616)
       contentColor = Color(0xFFF5F5F5)
-      borderColor = Color(0xFFD4D4D4).copy(alpha = 0.6f)
+      borderColor = Color(0xFFD4D4D4).copy(alpha = 0.50f)
       Icons.Rounded.ChangeHistory
     }
     LocalAuthManager.ROLE_NIGHT_RANGER -> {
-      containerColor = Color(0xFF171717)
+      containerColor = Color(0xFF0E0E0E)
       contentColor = Color(0xFFD4D4D4)
-      borderColor = Color(0xFFA3A3A3).copy(alpha = 0.55f)
+      borderColor = Color(0xFFA3A3A3).copy(alpha = 0.45f)
       Icons.Rounded.NightsStay
     }
     LocalAuthManager.ROLE_VANGUARD -> {
-      containerColor = Color(0xFF1C1C1C)
+      containerColor = Color(0xFF121212)
       contentColor = Color(0xFFE0E0E0)
-      borderColor = Color(0xFFBDBDBD).copy(alpha = 0.55f)
+      borderColor = Color(0xFFBDBDBD).copy(alpha = 0.45f)
       Icons.Rounded.MilitaryTech
     }
     LocalAuthManager.ROLE_BETA_TESTER -> {
-      containerColor = Color(0xFF141414)
+      containerColor = Color(0xFF0A0A0A)
       contentColor = Color(0xFFFFFFFF)
-      borderColor = Color(0xFFD4D4D4).copy(alpha = 0.6f)
+      borderColor = Color(0xFFD4D4D4).copy(alpha = 0.50f)
       Icons.Rounded.Science
     }
     else -> {
@@ -134,14 +134,14 @@ fun ContributionScoreBadge(
   val borderColor: Color
   when {
     safeScore >= 10L -> {
-      containerColor = Color(0xFF262626)
+      containerColor = Color(0xFF181818)
       contentColor = Color(0xFFFFFFFF)
-      borderColor = Color(0xFFE5E5E5).copy(alpha = 0.60f)
+      borderColor = Color(0xFFE5E5E5).copy(alpha = 0.50f)
     }
     safeScore >= 5L -> {
-      containerColor = Color(0xFF1A1A1A)
+      containerColor = Color(0xFF111111)
       contentColor = Color(0xFFD4D4D4)
-      borderColor = Color(0xFFA3A3A3).copy(alpha = 0.55f)
+      borderColor = Color(0xFFA3A3A3).copy(alpha = 0.45f)
     }
     safeScore >= 1L -> {
       containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)

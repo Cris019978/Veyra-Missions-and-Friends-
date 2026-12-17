@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.data.model.Mission
+import com.example.ui.theme.contrastOnColor
 import kotlin.math.abs
 import kotlin.random.Random
 
@@ -258,18 +259,19 @@ fun TilePuzzleGameDialog(
                         .semantics { contentDescription = "Pieza $value" },
                       contentAlignment = Alignment.Center,
                     ) {
+                      val tileFg = baseColor.contrastOnColor()
                       Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
                           text = value.toString(),
                           style = MaterialTheme.typography.headlineMedium,
                           fontWeight = FontWeight.ExtraBold,
-                          color = Color.White,
+                          color = tileFg,
                         )
                         if (inRightSpot) {
                           Icon(
                             imageVector = Icons.Rounded.CheckCircle,
                             contentDescription = null,
-                            tint = Color.White.copy(alpha = 0.85f),
+                            tint = tileFg.copy(alpha = 0.85f),
                             modifier = Modifier.size(14.dp),
                           )
                         }

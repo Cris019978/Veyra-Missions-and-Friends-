@@ -505,7 +505,7 @@ private fun ClassicRouletteWheel(
   val sectorSpecs = remember(prizes, lastWonPrizeId, isSpinning, onSurfaceColor) {
     val count = prizes.size.coerceAtLeast(1)
     val sweep = 360f / count
-    val highRiskTextArgb = Color(0xFFFFFFFF).toArgb()
+    val highRiskTextArgb = onSurfaceColor.toArgb()
     val normalTextArgb = onSurfaceColor.toArgb()
     prizes.mapIndexed { idx, prize ->
       val startDeg = -90f - (sweep / 2f) + (idx * sweep)

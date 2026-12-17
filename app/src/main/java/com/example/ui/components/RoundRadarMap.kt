@@ -100,6 +100,7 @@ import com.example.data.model.MissionWithDistance
 import com.example.data.model.NearbyPlayerItem
 import com.example.data.model.PlayerProfile
 import com.example.data.remote.OsmSafePlaceFinder
+import com.example.ui.theme.contrastOnColor
 import com.example.util.GeoUtils
 import com.example.util.HapticFeedbackHelper
 import kotlinx.coroutines.launch
@@ -248,6 +249,22 @@ fun RoundRadarMap(
   val surfaceContainer = MaterialTheme.colorScheme.surfaceContainerHigh
   val outlineVariant = MaterialTheme.colorScheme.outlineVariant
   val onSurface = MaterialTheme.colorScheme.onSurface
+  val isDarkMap = MaterialTheme.colorScheme.surface.red < 0.35f
+  val osmTileFilter = remember(isDarkMap) {
+    val gray = android.graphics.ColorMatrix().apply { setSaturation(0f) }
+    if (isDarkMap) {
+      val invertAndDeepen = android.graphics.ColorMatrix(
+        floatArrayOf(
+          -0.88f, 0f, 0f, 0f, 230f,
+          0f, -0.88f, 0f, 0f, 230f,
+          0f, 0f, -0.88f, 0f, 230f,
+          0f, 0f, 0f, 1f, 0f,
+        ),
+      )
+      gray.postConcat(invertAndDeepen)
+    }
+    android.graphics.ColorMatrixColorFilter(gray)
+  }
 
   val isLowTier = animationTier == "low"
   val isHighTier = animationTier != "low" && animationTier != "medium"
@@ -646,11 +663,7 @@ fun RoundRadarMap(
               OsmSafePlaceFinder.configureOsmdroid(ctx)
               MapView(ctx).apply {
                 setTileSource(TileSourceFactory.MAPNIK)
-                overlayManager.tilesOverlay.setColorFilter(
-                  android.graphics.ColorMatrixColorFilter(
-                    android.graphics.ColorMatrix().apply { setSaturation(0f) },
-                  ),
-                )
+                overlayManager.tilesOverlay.setColorFilter(osmTileFilter)
                 setMultiTouchControls(false)
                 zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
                 isTilesScaledToDpi = true
@@ -693,6 +706,7 @@ fun RoundRadarMap(
               }
             },
             update = { map ->
+              map.overlayManager.tilesOverlay.setColorFilter(osmTileFilter)
               if (pauseAnimations || isDraggingGesture) return@AndroidView
               if (!isOsmAttachedAndReady || !isOsmMapRepositoryReady(map)) {
                 map.post {
@@ -1009,7 +1023,7 @@ fun RoundRadarMap(
                     .background(pinColor)
                     .border(
                       width = if (item.isWithinProximity) 2.dp else 1.4.dp,
-                      color = Color.White.copy(alpha = if (item.isWithinProximity) 1f else 0.78f),
+                      color = MaterialTheme.colorScheme.surface.copy(alpha = if (item.isWithinProximity) 1f else 0.78f),
                       shape = CircleShape,
                     ),
                   contentAlignment = Alignment.Center,
@@ -1017,7 +1031,7 @@ fun RoundRadarMap(
                   Icon(
                     imageVector = pinIcon,
                     contentDescription = null,
-                    tint = Color.White,
+                    tint = pinColor.contrastOnColor(),
                     modifier = Modifier.size(14.dp),
                   )
                 }
@@ -1092,7 +1106,7 @@ fun RoundRadarMap(
                       .background(playerDotColor)
                       .border(
                         width = 2.dp,
-                        color = if (playerItem.profile.seekingHelp) tertiaryColor else Color.White,
+                        color = if (playerItem.profile.seekingHelp) tertiaryColor else MaterialTheme.colorScheme.surface,
                         shape = CircleShape,
                       ),
                     contentAlignment = Alignment.Center,
@@ -1104,7 +1118,7 @@ fun RoundRadarMap(
                         Icons.Rounded.Person
                       },
                       contentDescription = playerItem.profile.callsign,
-                      tint = Color.White,
+                      tint = playerDotColor.contrastOnColor(),
                       modifier = Modifier.size(15.dp),
                     )
                   }

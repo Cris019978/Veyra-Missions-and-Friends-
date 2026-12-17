@@ -119,6 +119,7 @@ import com.example.ui.components.PhotoConfirmSheet
 import com.example.ui.components.PlayerActionSheet
 import com.example.ui.components.RadarScaleLevel
 import com.example.ui.components.RoundRadarMap
+import com.example.ui.theme.contrastOnColor
 import com.example.ui.components.TilePuzzleGameDialog
 import com.example.ui.components.WireConnectGameDialog
 import com.example.ui.viewmodel.RadarQuestUiState
@@ -1076,6 +1077,7 @@ private fun MissionCategoryCard(
   useLayoutTransition: Boolean = !disableAnimations,
   onClick: () -> Unit,
 ) {
+  val selectedFg = remember(accentColor) { accentColor.contrastOnColor() }
   val bg = if (disableAnimations) {
     if (isSelected) accentColor else MaterialTheme.colorScheme.surfaceContainerHigh
   } else {
@@ -1086,10 +1088,10 @@ private fun MissionCategoryCard(
     ).value
   }
   val fg = if (disableAnimations) {
-    if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface
+    if (isSelected) selectedFg else MaterialTheme.colorScheme.onSurface
   } else {
     animateColorAsState(
-      targetValue = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
+      targetValue = if (isSelected) selectedFg else MaterialTheme.colorScheme.onSurface,
       animationSpec = androidx.compose.animation.core.tween(durationMillis = if (useLayoutTransition) 220 else 110),
       label = "catFg",
     ).value
@@ -1119,13 +1121,13 @@ private fun MissionCategoryCard(
         modifier = Modifier
           .size(32.dp)
           .clip(CircleShape)
-          .background(if (isSelected) Color.White.copy(alpha = 0.22f) else accentColor.copy(alpha = 0.16f)),
+          .background(if (isSelected) selectedFg.copy(alpha = 0.14f) else accentColor.copy(alpha = 0.16f)),
         contentAlignment = Alignment.Center,
       ) {
         Icon(
           imageVector = icon,
           contentDescription = null,
-          tint = if (isSelected) Color.White else accentColor,
+          tint = if (isSelected) selectedFg else accentColor,
           modifier = Modifier.size(17.dp),
         )
       }
@@ -1144,7 +1146,7 @@ private fun MissionCategoryCard(
             Icon(
               imageVector = Icons.Rounded.Lock,
               contentDescription = "Tu gusto privado",
-              tint = if (isSelected) Color.White.copy(alpha = 0.85f) else accentColor,
+              tint = if (isSelected) selectedFg.copy(alpha = 0.85f) else accentColor,
               modifier = Modifier.size(11.dp),
             )
           }
@@ -1152,7 +1154,7 @@ private fun MissionCategoryCard(
         Text(
           text = "$count disponibles",
           style = MaterialTheme.typography.labelSmall,
-          color = if (isSelected) Color.White.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant,
+          color = if (isSelected) selectedFg.copy(alpha = 0.82f) else MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
     }
@@ -1199,7 +1201,7 @@ private fun NearbyPlayerCard(
           Icon(
             imageVector = if (player.seekingHelp) Icons.Rounded.VolunteerActivism else Icons.Rounded.Person,
             contentDescription = player.callsign,
-            tint = Color.White,
+            tint = dotColor.contrastOnColor(),
             modifier = Modifier.size(20.dp),
           )
         }
@@ -1348,7 +1350,7 @@ private fun MissionCard(
                   text = MissionIcons.typeLabel(mission.missionType).uppercase(),
                   style = MaterialTheme.typography.labelSmall,
                   fontWeight = FontWeight.Bold,
-                  color = Color.White,
+                  color = accentColor.contrastOnColor(),
                   modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
                 )
               }

@@ -85,6 +85,7 @@ import com.example.data.model.MissionWithDistance
 import com.example.data.model.NearbyPlayerItem
 import com.example.data.model.PlayerProfile
 import com.example.data.remote.OsmSafePlaceFinder
+import com.example.ui.theme.contrastOnColor
 import com.example.util.GeoUtils
 import com.example.util.HapticFeedbackHelper
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
@@ -186,6 +187,22 @@ fun ExpandedRadarMapDialog(
   val tertiaryColor = MaterialTheme.colorScheme.tertiary
   val surfaceBg = MaterialTheme.colorScheme.surfaceContainerLowest
   val gridColor = MaterialTheme.colorScheme.outlineVariant
+  val isDarkMap = surfaceBg.red < 0.35f
+  val osmTileFilter = remember(isDarkMap) {
+    val gray = android.graphics.ColorMatrix().apply { setSaturation(0f) }
+    if (isDarkMap) {
+      val invertAndDeepen = android.graphics.ColorMatrix(
+        floatArrayOf(
+          -0.88f, 0f, 0f, 0f, 230f,
+          0f, -0.88f, 0f, 0f, 230f,
+          0f, 0f, -0.88f, 0f, 230f,
+          0f, 0f, 0f, 1f, 0f,
+        ),
+      )
+      gray.postConcat(invertAndDeepen)
+    }
+    android.graphics.ColorMatrixColorFilter(gray)
+  }
 
   val activeDrawnMissions = remember(missions) {
     missions.filter { it.distanceMeters < 2000f }.take(14)
@@ -290,11 +307,7 @@ fun ExpandedRadarMapDialog(
               OsmSafePlaceFinder.configureOsmdroid(ctx)
               MapView(ctx).apply {
                 setTileSource(TileSourceFactory.MAPNIK)
-                overlayManager.tilesOverlay.setColorFilter(
-                  android.graphics.ColorMatrixColorFilter(
-                    android.graphics.ColorMatrix().apply { setSaturation(0f) },
-                  ),
-                )
+                overlayManager.tilesOverlay.setColorFilter(osmTileFilter)
                 setMultiTouchControls(!pauseMapUpdates)
                 zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
                 isTilesScaledToDpi = true
@@ -333,6 +346,7 @@ fun ExpandedRadarMapDialog(
               }
             },
             update = { map ->
+              map.overlayManager.tilesOverlay.setColorFilter(osmTileFilter)
               map.isEnabled = !pauseMapUpdates
               map.isClickable = !pauseMapUpdates
               map.setMultiTouchControls(!pauseMapUpdates)
@@ -685,13 +699,13 @@ fun ExpandedRadarMapDialog(
                       .size(if (isAccepted) 40.dp else 34.dp)
                       .clip(CircleShape)
                       .background(pinColor)
-                      .border(if (isAccepted) 3.dp else 2.dp, Color.White, CircleShape),
+                      .border(if (isAccepted) 3.dp else 2.dp, MaterialTheme.colorScheme.surface, CircleShape),
                     contentAlignment = Alignment.Center,
                   ) {
                     Icon(
                       imageVector = pinIcon,
                       contentDescription = null,
-                      tint = Color.White,
+                      tint = pinColor.contrastOnColor(),
                       modifier = Modifier.size(if (isAccepted) 21.dp else 18.dp),
                     )
                   }
@@ -766,7 +780,7 @@ fun ExpandedRadarMapDialog(
                     .size(32.dp)
                     .clip(CircleShape)
                     .background(playerDotColor)
-                    .border(2.dp, Color.White, CircleShape),
+                    .border(2.dp, MaterialTheme.colorScheme.surface, CircleShape),
                   contentAlignment = Alignment.Center,
                 ) {
                   Icon(
@@ -776,7 +790,7 @@ fun ExpandedRadarMapDialog(
                       Icons.Rounded.Person
                     },
                     contentDescription = playerItem.profile.callsign,
-                    tint = Color.White,
+                    tint = playerDotColor.contrastOnColor(),
                     modifier = Modifier.size(17.dp),
                   )
                 }
@@ -959,7 +973,7 @@ private fun createUserLocationPinDrawable(context: Context, primaryColorArgb: In
   canvas.drawCircle(cx, cy, sizePx * 0.48f, haloPaint)
 
   val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-    color = android.graphics.Color.WHITE
+    color = contrastOnArgb(primaryColorArgb)
     style = Paint.Style.FILL
   }
   canvas.drawCircle(cx, cy, sizePx * 0.30f, borderPaint)
@@ -971,6 +985,14 @@ private fun createUserLocationPinDrawable(context: Context, primaryColorArgb: In
   canvas.drawCircle(cx, cy, sizePx * 0.22f, corePaint)
 
   return BitmapDrawable(context.resources, bitmap)
+}
+
+private fun contrastOnArgb(colorArgb: Int): Int {
+  val r = android.graphics.Color.red(colorArgb)
+  val g = android.graphics.Color.green(colorArgb)
+  val b = android.graphics.Color.blue(colorArgb)
+  val luma = 0.299f * r + 0.587f * g + 0.114f * b
+  return if (luma > 122f) android.graphics.Color.BLACK else android.graphics.Color.WHITE
 }
 
 private fun createMissionPinDrawable(
@@ -988,6 +1010,7 @@ private fun createMissionPinDrawable(
   val canvas = android.graphics.Canvas(bitmap)
   val cx = sizePx / 2f
   val cy = sizePx / 2f
+  val fgContrastArgb = contrastOnArgb(fillColorArgb)
 
   if (isAccepted) {
     val activeHalo = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -999,7 +1022,7 @@ private fun createMissionPinDrawable(
   }
 
   val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-    color = android.graphics.Color.WHITE
+    color = fgContrastArgb
     style = Paint.Style.FILL
   }
   canvas.drawCircle(cx, cy, sizePx * 0.38f, borderPaint)
@@ -1011,7 +1034,7 @@ private fun createMissionPinDrawable(
   canvas.drawCircle(cx, cy, sizePx * 0.31f, fillPaint)
 
   val glyphPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-    color = android.graphics.Color.WHITE
+    color = fgContrastArgb
     style = Paint.Style.FILL
   }
   if (isPuzzleTimed) {
@@ -1019,7 +1042,7 @@ private fun createMissionPinDrawable(
     canvas.drawCircle(cx, cy, sizePx * 0.11f, glyphPaint)
   } else if (isCompleted) {
     val checkPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-      color = android.graphics.Color.WHITE
+      color = fgContrastArgb
       strokeWidth = 2.4f * density
       style = Paint.Style.STROKE
       strokeCap = Paint.Cap.ROUND
@@ -1057,7 +1080,7 @@ private fun createPlayerPinDrawable(context: Context, playerColorArgb: Int): Bit
   val cy = sizePx / 2f
 
   val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-    color = android.graphics.Color.WHITE
+    color = contrastOnArgb(playerColorArgb)
     style = Paint.Style.FILL
   }
   canvas.drawCircle(cx, cy, sizePx * 0.42f, borderPaint)

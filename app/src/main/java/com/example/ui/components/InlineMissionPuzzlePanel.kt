@@ -593,7 +593,7 @@ private fun InlineSlidingTileBoard(
                     text = value.toString(),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.ExtraBold,
-                    color = Color.White,
+                    color = baseColor.contrastOnColor(),
                   )
                 }
               }
@@ -638,6 +638,7 @@ private fun InlineMemorySequenceBoard(
       targetSequence.forEachIndexed { stepIdx, padIdx ->
         val pad = MEMORY_PADS[padIdx]
         val hit = stepIdx < entered.size
+        val hitFg = pad.color.contrastOnColor()
         Surface(
           color = if (hit) pad.color else pad.color.copy(alpha = 0.22f),
           shape = RoundedCornerShape(12.dp),
@@ -650,13 +651,13 @@ private fun InlineMemorySequenceBoard(
             Text(
               text = pad.symbol,
               style = MaterialTheme.typography.titleMedium,
-              color = if (hit) Color.White else pad.color,
+              color = if (hit) hitFg else MaterialTheme.colorScheme.onSurface,
               fontWeight = FontWeight.Bold,
             )
             Text(
               text = "#${stepIdx + 1}",
               style = MaterialTheme.typography.labelSmall,
-              color = if (hit) Color.White.copy(alpha = 0.9f) else MaterialTheme.colorScheme.onSurfaceVariant,
+              color = if (hit) hitFg.copy(alpha = 0.9f) else MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
         }
@@ -672,6 +673,7 @@ private fun InlineMemorySequenceBoard(
         ) {
           range.forEach { padIdx ->
             val pad = MEMORY_PADS[padIdx]
+            val padFg = pad.color.contrastOnColor()
             Surface(
               color = pad.color,
               shape = RoundedCornerShape(16.dp),
@@ -699,9 +701,9 @@ private fun InlineMemorySequenceBoard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
               ) {
-                Text(pad.symbol, style = MaterialTheme.typography.titleLarge, color = Color.White, fontWeight = FontWeight.Bold)
+                Text(pad.symbol, style = MaterialTheme.typography.titleLarge, color = padFg, fontWeight = FontWeight.Bold)
                 Spacer(modifier = Modifier.width(6.dp))
-                Text(pad.label, style = MaterialTheme.typography.labelLarge, color = Color.White, fontWeight = FontWeight.Bold)
+                Text(pad.label, style = MaterialTheme.typography.labelLarge, color = padFg, fontWeight = FontWeight.Bold)
               }
             }
           }

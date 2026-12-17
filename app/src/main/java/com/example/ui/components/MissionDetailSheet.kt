@@ -55,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.model.MissionCategory
 import com.example.data.model.MissionWithDistance
+import com.example.ui.theme.contrastOnColor
 import com.example.util.GeoUtils
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -146,7 +147,7 @@ fun MissionDetailSheet(
                   text = MissionIcons.typeLabel(mission.missionType),
                   style = MaterialTheme.typography.labelSmall,
                   fontWeight = FontWeight.Bold,
-                  color = Color.White,
+                  color = accentColor.contrastOnColor(),
                   modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                 )
               }

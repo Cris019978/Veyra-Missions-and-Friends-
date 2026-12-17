@@ -13,12 +13,12 @@ enum class RouletteRarity(
   val accentColor: Color,
   val badgeBgColor: Color,
 ) {
-  COMMON("Común", Color(0xFF9E9E9E), Color(0xFF181818)),
-  UNCOMMON("Poco Común", Color(0xFFBDBDBD), Color(0xFF1E1E1E)),
-  RARE("Raro", Color(0xFFD4D4D4), Color(0xFF222222)),
-  EPIC("Épico", Color(0xFFE5E5E5), Color(0xFF262626)),
-  LEGENDARY("Legendario", Color(0xFFF5F5F5), Color(0xFF2B2B2B)),
-  MYTHIC("Mítico", Color(0xFFFFFFFF), Color(0xFF333333)),
+  COMMON("Común", Color(0xFF9E9E9E), Color(0xFF0E0E0E)),
+  UNCOMMON("Poco Común", Color(0xFFBDBDBD), Color(0xFF121212)),
+  RARE("Raro", Color(0xFFD4D4D4), Color(0xFF151515)),
+  EPIC("Épico", Color(0xFFE5E5E5), Color(0xFF181818)),
+  LEGENDARY("Legendario", Color(0xFFF5F5F5), Color(0xFF1B1B1B)),
+  MYTHIC("Mítico", Color(0xFFFFFFFF), Color(0xFF1F1F1F)),
 }
 
 enum class RoulettePrizeCategory(val label: String) {

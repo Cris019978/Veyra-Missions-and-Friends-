@@ -78,6 +78,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
+import com.example.ui.theme.contrastOnColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -824,7 +825,7 @@ private fun UnifiedRadarMapLayer(
                 center = Offset(mx, my),
               )
               drawCircle(
-                color = Color.White.copy(alpha = finalAlpha),
+                color = mission.difficulty.markerColor.contrastOnColor().copy(alpha = finalAlpha),
                 radius = scaledRadius * 0.42f,
                 center = Offset(mx, my),
               )
@@ -880,7 +881,7 @@ private fun UnifiedRadarMapLayer(
         rotate(degrees = uiState.playerHeadingDeg, pivot = center) {
           drawPath(path = conePath, color = primaryColor.copy(alpha = 0.50f))
         }
-        drawCircle(color = Color.White, radius = 11.dp.toPx(), center = center)
+        drawCircle(color = primaryColor.contrastOnColor(), radius = 11.dp.toPx(), center = center)
         drawCircle(
           color = primaryColor,
           radius = 7.5.dp.toPx(),

@@ -337,14 +337,15 @@ fun WireConnectGameDialog(
                       .semantics { contentDescription = "Terminal derecha ${node.label}" },
                     contentAlignment = Alignment.Center,
                   ) {
+                    val nodeFg = node.color.contrastOnColor()
                     if (isConnected) {
-                      Icon(Icons.Rounded.Bolt, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+                      Icon(Icons.Rounded.Bolt, contentDescription = null, tint = nodeFg, modifier = Modifier.size(22.dp))
                     } else {
                       Text(
                         text = node.code,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White,
+                        color = nodeFg,
                       )
                     }
                   }
